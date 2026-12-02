@@ -5,11 +5,11 @@ description: Créer et tenir la feuille de route d'un dépôt (TODO.md) selon le
 
 # Feuille de route (TODO)
 
-Les chemins (TODO, actions réalisées, boîte de réception, spécification) et l'usage des filtres sont dans la section « Paramètres des skills » du `CLAUDE.md` du dépôt. Valeurs par défaut : `docs/TODO.md`, `docs/Todo-done.md`, `docs/Todo-ithem-for-todo.md`, pas de filtres.
+Les chemins (TODO, actions réalisées, boîte de réception, spécification) et l'usage des filtres sont dans la section « Paramètres des skills » du `CLAUDE.md` du dépôt. Valeurs par défaut : `docs/todo/TODO.md`, `docs/todo/Todo-done.md`, `docs/todo/Todo-ithem-for-todo.md` (les trois fichiers ensemble dans `docs/todo/`), pas de filtres.
 
 ## Créer le TODO
 
-Copier les fichiers de [`template/`](template/) et remplir les `<…>` :
+Copier les fichiers de [`template/`](template/) dans le répertoire du TODO (par défaut `docs/todo/`) et remplir les `<…>` ; les liens vers la spécification et les autres documents partent de ce répertoire (`../02-regles-metier.md`, par exemple) :
 
 - `TODO.md` : légende, puis une section numérotée par étape, dans l'ordre de construction de la spécification ; `## 0. Ménage du dépôt` et `## 1. Décisions` toujours présentes ;
 - `Todo-done.md` : mêmes sections, actions déjà réalisées et validées ;

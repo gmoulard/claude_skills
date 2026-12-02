@@ -34,7 +34,7 @@ Chaque skill lit ses valeurs propres au dépôt (fichier de version, branches, c
   - branche principale : `main` ;
   - tests : `python -m unittest discover -s tests`.
 - **`todo`** :
-  - TODO : `docs/TODO.md` ; actions réalisées : `docs/Todo-done.md` ; boîte de réception : `docs/Todo-ithem-for-todo.md` ;
+  - TODO : `docs/todo/TODO.md` ; actions réalisées : `docs/todo/Todo-done.md` ; boîte de réception : `docs/todo/Todo-ithem-for-todo.md` ;
   - spécification : `docs/specification.md` ;
   - filtres : oui (site GitHub Pages, `docs/_layouts/default.html`).
 - **`deploy-production`** :
