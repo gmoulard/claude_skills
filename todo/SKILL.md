@@ -14,7 +14,7 @@ Copier les fichiers de [`template/`](template/) dans le répertoire du TODO (par
 - `TODO.md` : légende, puis une section numérotée par étape, dans l'ordre de construction de la spécification ; `## 0. Ménage du dépôt` et `## 1. Décisions` toujours présentes ;
 - `Todo-done.md` : mêmes sections, actions déjà réalisées et validées ;
 - `Todo-ithem-for-todo.md` : vide ; l'utilisateur y note ses demandes en vrac ;
-- `todo-filter.js` et `todo-filter.css` : seulement si le TODO est publié sur un site (GitHub Pages) ; charger le script dans la mise en page (`<script src="…/todo-filter.js" defer></script>`), ajouter le CSS, et vérifier que le contenu Markdown rendu est dans un élément `.prose` (sinon adapter le sélecteur du script). Sans site, supprimer le bloc `<div id="todo-filters">` du TODO.
+- `todo-filter.js` et `todo-filter.css` : seulement si le TODO est publié sur un site (GitHub Pages) ; charger le script dans la mise en page (`<script src="…/todo-filter.js" defer></script>`), ajouter le CSS (liste épurée : filtres en boutons avec compteurs, pastilles d'état ; le script ajoute au-dessus des filtres une frise des étapes, une par titre `##` contenant des actions TODO-x.y, avec sa barre d'avancement), et vérifier que le contenu Markdown rendu est dans un élément `.prose` (sinon adapter le sélecteur du script). Sans site, supprimer le bloc `<div id="todo-filters">` du TODO.
 
 Dans le `CLAUDE.md` du dépôt : dire que le TODO se lit avant toute modification fonctionnelle et se met à jour dans le même changement, et ajouter les paramètres de ce skill.
 

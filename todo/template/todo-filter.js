@@ -52,6 +52,7 @@
       return state ? { item, state } : null;
     })
     .filter(Boolean);
+  for (const { item, state } of items) item.classList.add("todo-item", `todo-item-${state}`);
 
   // Nombre d'actions numérotées (TODO-x.y) par état, affiché dans chaque filtre.
   const counts = { done: 0, progress: 0, todo: 0, blocked: 0 };
@@ -63,8 +64,70 @@
     if (!input || !input.parentElement) continue;
     const count = document.createElement("span");
     count.className = "todo-count";
-    count.textContent = `(${counts[state]})`;
+    count.textContent = String(counts[state]);
     input.parentElement.append(" ", count);
+  }
+
+  // Frise en résumé : une étape par titre de niveau 2 qui contient des
+  // actions numérotées, avec sa barre d'avancement (part des actions réalisées).
+  function isAction(item) {
+    const strong = item.querySelector(":scope > strong");
+    return Boolean(strong && /^TODO-\d+\.\d+$/.test(strong.textContent.trim()));
+  }
+  const prose = document.querySelector(".prose");
+  const steps = [];
+  if (prose) {
+    let current = null;
+    for (const node of prose.querySelectorAll("h2, li")) {
+      if (node.tagName === "H2") {
+        current = { heading: node, done: 0, progress: 0, todo: 0, blocked: 0 };
+        steps.push(current);
+      } else if (current) {
+        const entry = items.find((it) => it.item === node);
+        if (entry && isAction(node)) current[entry.state] += 1;
+      }
+    }
+  }
+  const timeline = document.createElement("ol");
+  timeline.className = "todo-timeline";
+  timeline.setAttribute("aria-label", "Avancement par étape");
+  for (const step of steps) {
+    const total = step.done + step.progress + step.todo + step.blocked;
+    if (!total) continue;
+    const percent = Math.round((100 * step.done) / total);
+    const tone = step.blocked ? "blocked" : percent === 100 ? "done"
+      : step.done || step.progress ? "progress" : "todo";
+    const li = document.createElement("li");
+    li.className = `todo-step todo-step-${tone}`;
+    const title = document.createElement("a");
+    title.className = "todo-step-title";
+    title.textContent = step.heading.textContent.trim();
+    if (step.heading.id) title.href = `#${step.heading.id}`;
+    const value = document.createElement("span");
+    value.className = "todo-step-value";
+    value.textContent = `${percent} %`;
+    const bar = document.createElement("span");
+    bar.className = "todo-step-bar";
+    bar.setAttribute("role", "img");
+    bar.setAttribute("aria-label", `${percent} % réalisé`);
+    const fill = document.createElement("span");
+    fill.style.width = `${percent}%`;
+    bar.append(fill);
+    const parts = [
+      [step.done, "réalisée", "réalisées"],
+      [step.progress, "à vérifier", "à vérifier"],
+      [step.todo, "à faire", "à faire"],
+      [step.blocked, "bloquée", "bloquées"],
+    ].filter(([n]) => n).map(([n, one, many]) => `${n} ${n > 1 ? many : one}`);
+    const detail = document.createElement("span");
+    detail.className = "todo-step-detail";
+    detail.textContent = parts.join(" · ");
+    li.append(title, value, bar, detail);
+    timeline.append(li);
+  }
+  if (timeline.children.length) {
+    const anchor = document.getElementById("todo-filters");
+    anchor.parentElement.insertBefore(timeline, anchor);
   }
 
   function shown(state) {
