@@ -18,7 +18,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 
 | Lot | Titre | Actions | Dépend de | État |
 |-----|-------|---------|-----------|------|
-| LOT-1 | <titre> | TODO-2.1, TODO-2.2 | aucun | [ ] |
+| LOT-1 | <titre> | TODO-261219-120000, TODO-261219-120500 | aucun | [ ] |
 
 ## 0. Ménage du dépôt
 
@@ -26,16 +26,16 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 
 ## 1. Décisions
 
-- [!] **TODO-1.1**: <question à trancher> (<section>). Dépend de : aucune.
+- [!] **TODO-261219-110000**: <question à trancher> (<section>). Dépend de : aucune.
   - Critères d'acceptation : <choix fait par l'utilisateur, écrit dans la spécification (section)>. Bloqué par : décision de l'utilisateur.
 
 ## 2. Étape 1 — <nom>
 
 ### <Sous-partie> (<section>)
 
-- [ ] **TODO-2.1**: <action>. Dépend de : <TODO-x.y | aucune>.
+- [ ] **TODO-261219-120000**: <action>. Dépend de : <TODO-x.y | aucune>.
   - Critères d'acceptation : <ce qui doit être constaté pour cocher `[x]`>.
-- [~] **TODO-2.2**: <action réalisée, pas encore validée : ce qui est fait, ce qui reste à vérifier>. Dépend de : <…>.
+- [~] **TODO-261219-120500**: <action réalisée, pas encore validée : ce qui est fait, ce qui reste à vérifier>. Dépend de : <…>.
   - Critères d'acceptation : <…>.
   - [x] <sous-point réalisé>.
   - [ ] <sous-point restant>.

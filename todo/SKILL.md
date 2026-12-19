@@ -1,6 +1,6 @@
 ---
 name: todo
-description: Créer et tenir la feuille de route d'un dépôt (TODO.md) selon le modèle maison — actions numérotées TODO-x.y, états [ ] [~] [!] [x], « Dépend de : », critères d'acceptation, lots LOT-n confiés au sous-agent todo-lot, actions validées déplacées dans Todo-done.md, demandes de l'utilisateur relevées dans Todo-ithem-for-todo.md. À utiliser pour créer un TODO, et dans le même changement que tout travail qui avance, bloque ou termine une action.
+description: Créer et tenir la feuille de route d'un dépôt (TODO.md) selon le modèle maison — actions identifiées par un horodatage TODO-AAMMJJ-HHMMSS (anciennes : TODO-x.y), états [ ] [~] [!] [x], « Dépend de : », critères d'acceptation, lots LOT-n confiés au sous-agent todo-lot, actions validées déplacées dans Todo-done.md, demandes de l'utilisateur relevées dans Todo-ithem-for-todo.md. À utiliser pour créer un TODO, et dans le même changement que tout travail qui avance, bloque ou termine une action.
 ---
 
 # Feuille de route (TODO)
@@ -21,12 +21,12 @@ Dans le `CLAUDE.md` du dépôt : dire que le TODO se lit avant toute modificatio
 ## Format d'une action
 
 ```markdown
-- [ ] **TODO-2.4**: <action> (<section de la spec>). Dépend de : TODO-2.1, TODO-1.3.
+- [ ] **TODO-261219-163045**: <action> (<section de la spec>). Dépend de : TODO-261219-120000, TODO-1.3.
   - Critères d'acceptation : <ce qui doit être constaté pour cocher [x]>.
   - [ ] <sous-point>
 ```
 
-- **Numéro** `TODO-<section>.<n>` : jamais réutilisé ni renuméroté, même après déplacement ou abandon. Nouvelle action : numéro suivant le plus grand de la section, y compris ceux de `Todo-done.md`.
+- **Identifiant** : une nouvelle action prend un horodatage `TODO-AAMMJJ-HHMMSS` en UTC, pris à la création avec `date -u +%y%m%d-%H%M%S` (exemple `TODO-261219-163045`), pour qu'aucun conflit de numéro ne naisse entre sessions et agents qui travaillent en parallèle. Deux actions à la même seconde : ajouter une seconde à la seconde. L'identifiant ne porte plus la section : l'action se range sous la section de son sujet. Un identifiant n'est jamais réutilisé ni changé, même après déplacement ou abandon. Les actions déjà numérotées `TODO-<section>.<n>` gardent leur identifiant, sans conversion.
 - **États** : `[ ]` à faire ; `[~]` fait mais pas encore validé (dire ce qui reste à vérifier) ; `[!]` bloqué (dire « Bloqué par : » quoi) ; `[x]` réalisé et validé.
 - **Une action ouverte** porte toujours « Dépend de : » (`aucune` s'il n'y a rien) et ses critères d'acceptation, vérifiables.
 - **Une action abandonnée** : barrée (`~~…~~`), cochée `[x]`, avec la date et la raison (« Retiré le AAAA-MM-JJ : … »).
@@ -34,15 +34,15 @@ Dans le `CLAUDE.md` du dépôt : dire que le TODO se lit avant toute modificatio
 
 ## Lots
 
-Un lot (`LOT-n`) est un groupe d'actions cohérent, réalisable d'un seul tenant par le sous-agent [`todo-lot`](../agents/todo-lot.md), dans un contexte séparé. Les lots sont listés dans un tableau « Lots » en tête du TODO, après la légende ; les sections et les actions ne bougent pas.
+Un lot (`LOT-n`) est un groupe d'actions cohérent, réalisable d'un seul tenant par le sous-agent [`todo-lot`](../agents/todo-lot.md), dans un contexte séparé. Dans un lot, les actions se listent une à une (pas de « à », qui ne se lit plus avec des horodatages). Les lots sont listés dans un tableau « Lots » en tête du TODO, après la légende ; les sections et les actions ne bougent pas.
 
 ```markdown
 ## Lots
 
 | Lot | Titre | Actions | Dépend de | État |
 |-----|-------|---------|-----------|------|
-| LOT-1 | <titre> | TODO-2.1, TODO-2.3 | aucun | [ ] |
-| LOT-2 | <titre> | TODO-4.1 à TODO-4.4 | LOT-1 | [ ] |
+| LOT-1 | <titre> | TODO-261219-120000, TODO-261219-120500 | aucun | [ ] |
+| LOT-2 | <titre> | TODO-261219-130000, TODO-261219-130500, TODO-4.4 | LOT-1 | [ ] |
 ```
 
 - **Cohérent** : mêmes fichiers, même sujet, même compétence (décisions, étude, serveur, écran…). Une action appartient à un seul lot.
@@ -55,7 +55,7 @@ Un lot (`LOT-n`) est un groupe d'actions cohérent, réalisable d'un seul tenant
 
 ## Faire avancer
 
-1. Avant de travailler : lire `Todo-ithem-for-todo.md`. Chaque demande devient une action numérotée (ou complète une action existante) dans la bonne section, puis est retirée de ce fichier.
+1. Avant de travailler : lire `Todo-ithem-for-todo.md`. Chaque demande devient une action horodatée (ou complète une action existante) dans la bonne section, puis est retirée de ce fichier.
 2. Fonction réalisée : la dire dans la spécification, passer l'action en `[~]` avec ce qui est fait et ce qui reste à vérifier.
 3. Critères d'acceptation remplis (vérifiés, pas supposés) : cocher `[x]`, réduire l'action à une ligne, la déplacer dans `Todo-done.md` à la même section. Une action dont un sous-point reste ouvert reste dans le TODO.
 4. Section entièrement réalisée : la garder dans le TODO avec « Tout est réalisé : voir [Actions réalisées](Todo-done.md). »
@@ -63,7 +63,7 @@ Un lot (`LOT-n`) est un groupe d'actions cohérent, réalisable d'un seul tenant
 
 ## Vérifier
 
-- Numéros en double : `grep -ohE 'TODO-[0-9]+\.[0-9]+\*\*' <TODO> <done> | sort | uniq -d` (doit être vide).
+- Identifiants en double : `grep -ohE 'TODO-([0-9]+\.[0-9]+|[0-9]{6}-[0-9]{6})\*\*' <TODO> <done> | sort | uniq -d` (doit être vide).
 - Chaque action ouverte a ses critères : `grep -A1 -E '^\s*- \[[ ~!]\] \*\*TODO-' <TODO> | grep -c "Critères d'acceptation"` égale le nombre d'actions ouvertes.
 - Chaque action ouverte est dans exactement un lot.
 - `Todo-ithem-for-todo.md` est vide en fin de travail.
