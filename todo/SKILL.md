@@ -1,6 +1,6 @@
 ---
 name: todo
-description: Créer et tenir la feuille de route d'un dépôt (TODO.md) selon le modèle maison — actions identifiées par un horodatage TODO-AAMMJJ-HHMMSS (anciennes : TODO-x.y), états [ ] [~] [!] [x], « Dépend de : », critères d'acceptation, lots LOT-n confiés au sous-agent todo-lot, actions validées déplacées dans Todo-done.md, demandes de l'utilisateur relevées dans Todo-ithem-for-todo.md. À utiliser pour créer un TODO, et dans le même changement que tout travail qui avance, bloque ou termine une action.
+description: Créer et tenir la feuille de route d'un dépôt (TODO.md) selon le modèle maison — actions identifiées par un horodatage TODO-<jour><mois><année>-<hh:mm>-<aléa> (anciennes : TODO-x.y), états [ ] [~] [!] [x], « Dépend de : », critères d'acceptation, lots LOT-n confiés au sous-agent todo-lot, actions validées déplacées dans Todo-done.md, demandes de l'utilisateur relevées dans Todo-ithem-for-todo.md. À utiliser pour créer un TODO, et dans le même changement que tout travail qui avance, bloque ou termine une action.
 ---
 
 # Feuille de route (TODO)
@@ -21,12 +21,12 @@ Dans le `CLAUDE.md` du dépôt : dire que le TODO se lit avant toute modificatio
 ## Format d'une action
 
 ```markdown
-- [ ] **TODO-261219-163045**: <action> (<section de la spec>). Dépend de : TODO-261219-120000, TODO-1.3.
+- [ ] **TODO-6may26-22:12-583**: <action> (<section de la spec>). Dépend de : TODO-6may26-20:00-101, TODO-1.3.
   - Critères d'acceptation : <ce qui doit être constaté pour cocher [x]>.
   - [ ] <sous-point>
 ```
 
-- **Identifiant** : une nouvelle action prend un horodatage `TODO-AAMMJJ-HHMMSS` en UTC, pris à la création avec `date -u +%y%m%d-%H%M%S` (exemple `TODO-261219-163045`), pour qu'aucun conflit de numéro ne naisse entre sessions et agents qui travaillent en parallèle. Deux actions à la même seconde : ajouter une seconde à la seconde. L'identifiant ne porte plus la section : l'action se range sous la section de son sujet. Un identifiant n'est jamais réutilisé ni changé, même après déplacement ou abandon. Les actions déjà numérotées `TODO-<section>.<n>` gardent leur identifiant, sans conversion.
+- **Identifiant** : une nouvelle action prend un horodatage `TODO-<jour><mois><année>-<hh:mm>-<aléa>` (exemple `TODO-6may26-22:12-583` : jour sans zéro, mois en trois lettres anglaises minuscules, année sur deux chiffres, heure UTC, aléa de 0 à 999), pris à la création avec `echo "$(LC_ALL=C date -u +%-d%b%y | tr A-Z a-z)-$(date -u +%H:%M)-$((RANDOM%1000))"`, pour qu'aucun conflit de numéro ne naisse entre sessions et agents qui travaillent en parallèle. L'identifiant ne porte plus la section : l'action se range sous la section de son sujet. Un identifiant n'est jamais réutilisé ni changé, même après déplacement ou abandon. Les actions déjà numérotées `TODO-<section>.<n>` gardent leur identifiant, sans conversion.
 - **États** : `[ ]` à faire ; `[~]` fait mais pas encore validé (dire ce qui reste à vérifier) ; `[!]` bloqué (dire « Bloqué par : » quoi) ; `[x]` réalisé et validé.
 - **Une action ouverte** porte toujours « Dépend de : » (`aucune` s'il n'y a rien) et ses critères d'acceptation, vérifiables.
 - **Une action abandonnée** : barrée (`~~…~~`), cochée `[x]`, avec la date et la raison (« Retiré le AAAA-MM-JJ : … »).
@@ -41,8 +41,8 @@ Un lot (`LOT-n`) est un groupe d'actions cohérent, réalisable d'un seul tenant
 
 | Lot | Titre | Actions | Dépend de | État |
 |-----|-------|---------|-----------|------|
-| LOT-1 | <titre> | TODO-261219-120000, TODO-261219-120500 | aucun | [ ] |
-| LOT-2 | <titre> | TODO-261219-130000, TODO-261219-130500, TODO-4.4 | LOT-1 | [ ] |
+| LOT-1 | <titre> | TODO-6may26-20:00-101, TODO-6may26-20:05-742 | aucun | [ ] |
+| LOT-2 | <titre> | TODO-6may26-21:00-318, TODO-6may26-21:05-955, TODO-4.4 | LOT-1 | [ ] |
 ```
 
 - **Cohérent** : mêmes fichiers, même sujet, même compétence (décisions, étude, serveur, écran…). Une action appartient à un seul lot.
@@ -63,7 +63,7 @@ Un lot (`LOT-n`) est un groupe d'actions cohérent, réalisable d'un seul tenant
 
 ## Vérifier
 
-- Identifiants en double : `grep -ohE 'TODO-([0-9]+\.[0-9]+|[0-9]{6}-[0-9]{6})\*\*' <TODO> <done> | sort | uniq -d` (doit être vide).
+- Identifiants en double : `grep -ohE 'TODO-([0-9]+\.[0-9]+|[0-9]{1,2}[a-z]{3}[0-9]{2}-[0-9]{2}:[0-9]{2}-[0-9]{1,3})\*\*' <TODO> <done> | sort | uniq -d` (doit être vide).
 - Chaque action ouverte a ses critères : `grep -A1 -E '^\s*- \[[ ~!]\] \*\*TODO-' <TODO> | grep -c "Critères d'acceptation"` égale le nombre d'actions ouvertes.
 - Chaque action ouverte est dans exactement un lot.
 - `Todo-ithem-for-todo.md` est vide en fin de travail.

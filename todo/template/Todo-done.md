@@ -4,8 +4,8 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
 
 ## 0. Ménage du dépôt
 
-- [x] **TODO-261219-100000**: <action réalisée, en une ligne>.
+- [x] **TODO-6may26-18:00-904**: <action réalisée, en une ligne>.
 
 ## 1. Décisions
 
-- [x] **TODO-261219-110000**: <décision> (<section>).
+- [x] **TODO-6may26-19:00-333**: <décision> (<section>).

@@ -13,14 +13,14 @@ Tu reçois un identifiant de lot (`LOT-n`). Tu réalises ses actions dans l'ordr
 - Ne lis jamais un document en entier quand une recherche suffit. Commence par :
   - la section « Paramètres des skills » du `CLAUDE.md` du dépôt (chemins du TODO, des actions réalisées, de la spécification, branche de push) : `grep -n -A12 "Paramètres des skills" CLAUDE.md` ;
   - la ligne du lot dans le tableau « Lots » du TODO : `grep -n "LOT-n " <TODO>` ;
-  - chaque action du lot avec ses sous-lignes : `grep -n -A4 "\*\*<identifiant>\*\*" <TODO>` (identifiant horodaté `TODO-AAMMJJ-HHMMSS` ou ancien `TODO-x.y`).
+  - chaque action du lot avec ses sous-lignes : `grep -n -A4 "\*\*<identifiant>\*\*" <TODO>` (identifiant horodaté `TODO-<jour><mois><année>-<hh:mm>-<aléa>` ou ancien `TODO-x.y`).
 - Pour une règle, une question ou une décision citée (`RG-…`, `Q-…`, `D-…`), lis seulement sa ligne ou son bloc : `grep -n -A6 'id="q-12"' docs/*.md`.
 - Ouvre un fichier en entier seulement pour le modifier, et avec `Read` limité aux lignes utiles (`offset`, `limit`).
 - Pas de reformulation de ce que tu as lu dans ta réponse finale : seulement le compte rendu ci-dessous.
 
 ## Identifiants créés pendant le lot
 
-Une nouvelle action, question (`Q-`) ou décision (`D-`) prend un horodatage `AAMMJJ-HHMMSS` en UTC (`date -u +%y%m%d-%H%M%S`), jamais « le numéro suivant » : d'autres agents et sessions en créent en parallèle. Les anciens identifiants numérotés restent tels quels.
+Une nouvelle action, question (`Q-`) ou décision (`D-`) prend un horodatage `<jour><mois><année>-<hh:mm>-<aléa>` en UTC (exemple `D-6may26-22:12-583` ; commande : `echo "$(LC_ALL=C date -u +%-d%b%y | tr A-Z a-z)-$(date -u +%H:%M)-$((RANDOM%1000))"`), jamais « le numéro suivant » : d'autres agents et sessions en créent en parallèle. Les anciens identifiants numérotés restent tels quels.
 
 ## Pour chaque action du lot, dans l'ordre
 
