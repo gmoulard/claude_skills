@@ -2,6 +2,10 @@
 
 Skills pour [Claude Code](https://claude.com/claude-code), écrits en français et génériques : rien de propre à un dépôt dans les skills eux-mêmes.
 
+## Note technique
+
+[`docs/note-technique-gestion.md`](docs/note-technique-gestion.md) : règles de gestion de la feuille de route (TODO, lots), des règles de gestion (`RG-`), des questions (`Q-`) et des décisions (`D-`), identifiants horodatés, et fonctionnement des skills (paramètres dans le `CLAUDE.md` du dépôt, sous-module, mise à jour).
+
 ## Skills
 
 | Skill | Description |
