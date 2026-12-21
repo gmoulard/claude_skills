@@ -203,7 +203,7 @@ Sous-agent ([`agents/todo-lot.md`](../agents/todo-lot.md)) qui réalise un lot d
 | [`spec-sync`](../spec-sync/SKILL.md) | Garder spécification, traductions, schémas et README alignés sur le code |
 | [`clarify-request`](../clarify-request/SKILL.md) | Demander une précision au lieu de deviner (§4.3) |
 | [`code-style`](../code-style/SKILL.md) | Écrire le code : pas de commentaires sauf pièges « NE PAS » et en-tête de licence, pas de code mort |
-| [`release`](../release/SKILL.md) | Publier une version : niveau, numéro, historique, étiquette |
+| [`release`](../release/SKILL.md) | Publier une version : niveau, numéro, historique, étiquette | ; voir la [note sur les versions](note-technique-versions.md)
 | [`deploy-production`](../deploy-production/SKILL.md) | Mettre en production par une branche dédiée |
 | [`debug-frontend`](../debug-frontend/SKILL.md) | Diagnostiquer un bug d'interface avec Playwright |
 | Agent [`todo-lot`](../agents/todo-lot.md) | Réaliser un lot (§6) |
