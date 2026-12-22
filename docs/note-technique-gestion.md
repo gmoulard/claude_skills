@@ -368,7 +368,7 @@ Valeurs habituelles :
 
 Comment les dépôts qui utilisent ces skills numérotent, construisent, publient et tracent leurs versions ; comparaison des pratiques de trois dépôts réels (pi-appliance, NautiLink, Roadlink), écarts relevés et pratique commune proposée.
 
-Ce qui est décrit aux §8.1 à §8.4 est la pratique en place au 2026-12-21. Ce qui est au §8.5 et au §8.6 est une **proposition non validée** : rien n'en est appliqué tant que l'utilisateur ne l'a pas tranché (§8.7).
+Ce qui est décrit aux §8.1 à §8.4 est la pratique en place au 2026-12-22 (version continue partout). Ce qui est au §8.5 et au §8.6 est une **proposition non validée** : rien n'en est appliqué tant que l'utilisateur ne l'a pas tranché (§8.7).
 
 Les règles détaillées font foi dans les skills ([`release`](../release/SKILL.md), [`deploy-production`](../deploy-production/SKILL.md)) et dans le document des versions de chaque dépôt. En cas d'écart, le skill ou le dépôt l'emporte, et l'écart est à corriger ici.
 
@@ -410,8 +410,8 @@ Une version identifie ce que voit l'utilisateur ; le triplet **version · build 
 |---|---|---|---|
 | Composants | logiciel du Pi, image de carte SD, application mobile | serveur, contrat d'API, application mobile, site | application mobile, site ; serveur commun de NautiLink |
 | Fichiers de version | `VERSION`, `mobile/pubspec.yaml` | `server/VERSION`, `info.version` de `openapi.yaml`, `app/pubspec.yaml`, `site/VERSION` | `app/pubspec.yaml`, `site/VERSION` |
-| Quand une version | à la demande de l'utilisateur, après accord (`release`) | à chaque changement d'un composant déployé | à chaque changement d'un composant (« une version par changement ») |
-| Niveau choisi par | l'utilisateur (question posée) | l'agent | l'agent |
+| Quand une version | à chaque changement d'un composant déployé (version continue depuis le 2026-12-22) | à chaque changement d'un composant déployé | à chaque changement d'un composant (« une version par changement ») |
+| Niveau choisi par | l'agent (majeur : accord de l'utilisateur) | l'agent | l'agent |
 | Historique | `CHANGELOG.md` (une ligne par version, en bas) | matrice de `docs/09-versions.md` (une ligne par combinaison, en haut) | matrice de `docs/09-versions.md` |
 | README « Versions » | version + modifications majeures, lien vers la release | version + modifications, chaîne « avant : … » | version + modifications, chaîne « avant : … » |
 | Build | `MOBILE_NUMERO_DEPART` (1000) + numéro d'exécution du workflow (application) | `git rev-list --count HEAD` sur `main`, commun à l'APK, l'IPA, l'image et le site | `git rev-list --count HEAD`, commun à l'APK, l'AAB, l'IPA |
@@ -420,32 +420,21 @@ Une version identifie ce que voit l'utilisateur ; le triplet **version · build 
 | Release | une par version du logiciel du Pi, créée par le workflow « Image » | une par construction de `main` dont `app/` a changé (`release-necessaire.sh`) | idem NautiLink |
 | Déploiement | console des Pi installés (mise à jour proposée), image reconstruite seulement sur demande | serveur : image `:latest` tirée par la production (mise à jour automatique) ; application : stores par lancement manuel | stores : envoi automatique (test interne, TestFlight) à chaque build de `main` |
 | Retour arrière | republier l'étiquette précédente | étiquette d'image `<version>-<build>` dans le fichier compose | release précédente |
-| Commits de version | un seul commit par version (commits regroupés), auteur local | un commit par changement, version incluse | idem NautiLink |
+| Commits de version | un commit par changement, version incluse (depuis le 2026-12-22) | un commit par changement, version incluse | idem NautiLink |
 
-#### 8.3.2 Deux modèles
+#### 8.3.2 Un modèle : la version continue
 
-Deux façons de faire coexistent :
+Décision de l'utilisateur du 2026-12-22 : tous les dépôts suivent la **version continue**. Chaque commit qui change un composant déployé change sa version, dans ce même commit ; `main` est livré en continu. Le rythme est rapide (serveur NautiLink : 0.0.1 le 2026-11-25, 0.2.192 le 2026-12-21, environ 190 versions en un mois) ; la version identifie précisément ce qui tourne. Le niveau est un correctif par défaut sans question, un mineur pour une fonction visible, un majeur seulement après l'accord de l'utilisateur ([`release`](../release/SKILL.md)).
 
-- **Version publiée** (pi-appliance, skill [`release`](../release/SKILL.md)) : on travaille sans changer la version ; quand un ensemble est prêt et testé, l'utilisateur accepte de sortir une version, choisit son niveau, et une étiquette `vX.Y.Z` déclenche la construction et la release. Rythme lent (une version tous les quelques jours), historique lisible, chaque version a été voulue.
-- **Version continue** (NautiLink, Roadlink) : chaque commit qui change un composant déployé change sa version ; `main` est déployé en continu. Rythme rapide (serveur NautiLink : 0.0.1 le 2026-11-25, 0.2.192 le 2026-12-21, soit environ 190 versions en un mois), la version identifie précisément ce qui tourne, mais le niveau n'est pas choisi par l'utilisateur et l'historique devient très long.
+L'ancien modèle « version publiée » de pi-appliance (version posée à la demande de l'utilisateur, commits regroupés, étiquette `vX.Y.Z` par un workflow) est abandonné ; les workflows « Tag » et « Image » de pi-appliance restent des moyens de poser l'étiquette et de construire, sans plus être la condition d'une version.
 
-Les deux sont légitimes ; le défaut est que le skill `release` ne décrit que le premier.
-
-### 8.4 Cycle d'une version (état actuel)
+### 8.4 Cycle d'une version
 
 ```mermaid
 flowchart TD
-  C[Commit qui change un composant déployé] --> M{Modèle du dépôt}
-  M -- version publiée --> P[Travail poussé sans version]
-  P --> A{L'utilisateur veut une version ?}
-  A -- non --> P
-  A -- oui --> N[Niveau choisi par l'utilisateur<br/>VERSION + CHANGELOG + README<br/>un seul commit]
-  N --> T[Étiquette vX.Y.Z<br/>workflow Tag]
-  T --> B1[Workflow : contrôle étiquette = VERSION<br/>construction, release]
-  M -- version continue --> V[Version du composant changée<br/>dans le même commit<br/>+ ligne de matrice + README]
-  V --> B2[Workflows sur main : build = nombre de commits<br/>image latest, release app-v si app/ a changé]
-  B1 --> D[Déploiement]
-  B2 --> D
+  C[Commit qui change un composant déployé] --> V[Version du composant changée<br/>dans le même commit<br/>+ ligne d'historique + README]
+  V --> B[Workflows sur main : build = nombre de commits<br/>construction, release si les chemins livrés ont changé]
+  B --> D[Déploiement]
   D --> S[Affichage : V version · build · commit]
 ```
 
@@ -453,7 +442,7 @@ flowchart TD
 
 Relevés le 2026-12-21 dans les dépôts.
 
-1. **Skill `release` et version continue.** NautiLink et Roadlink changent la version à chaque commit sans poser la question du niveau, sans regrouper les commits ni poser d'étiquette `vX.Y.Z`. Le skill, lu tel quel, s'y applique mal : c'est l'écart principal.
+1. ~~**Skill `release` et version continue.**~~ Corrigé le 2026-12-22 : le skill `release` décrit la version continue, seul modèle des dépôts.
 2. **Matrice de NautiLink désordonnée.** 300 lignes, 18 inversions de l'ordre des versions du serveur (par exemple 0.2.180 à 0.2.184 rangées sous 0.2.175, deux lignes 0.2.185). Cause : plusieurs sessions en parallèle prennent chacune « la version suivante » et ajoutent leur ligne en haut ; à la fusion, les lignes se mélangent. C'est le même conflit que celui des numéros `D-`/`Q-`/`TODO-`, réglé pour eux par l'horodatage.
 3. **Même version, deux contenus.** Roadlink a deux releases `app-v0.3.1-163` et `app-v0.3.1-164` : la seconde ajoute un essai (`app/test/`), qui a déclenché une release. Sans gravité ici (aucun code livré n'a changé), mais `release-necessaire.sh` ne distingue pas le code livré des essais, et la règle de Roadlink « une construction ne porte jamais le numéro d'un contenu différent » n'est vérifiée par rien.
 4. **Trois calculs du build.** Nombre de commits de `main` (NautiLink, Roadlink), `1000 + numéro d'exécution` (application de pi-appliance), et à l'origine le numéro d'exécution (D-128 de NautiLink, remplacé). Le nombre de commits est reproductible mais exige un clone complet et peut reculer si l'historique de `main` est réécrit ; le numéro d'exécution change à chaque relance d'une même construction.
@@ -466,21 +455,20 @@ Relevés le 2026-12-21 dans les dépôts.
 
 ### 8.6 Pratique commune proposée (non validée)
 
-#### 8.6.1 Choisir son modèle, le dire dans `CLAUDE.md`
+#### 8.6.1 Dire ses composants dans `CLAUDE.md`
 
-Le skill `release` décrit les deux modèles ; chaque dépôt choisit le sien par composant dans « Paramètres des skills » :
+Chaque dépôt liste ses composants dans « Paramètres des skills » (tous en version continue) :
 
 ```markdown
 - **`release`** :
-  - composants : serveur (`server/VERSION`, modèle continu), application (`app/pubspec.yaml`, modèle continu), site (`site/VERSION`, modèle continu) ;
+  - composants : serveur (`server/VERSION`), application (`app/pubspec.yaml`), site (`site/VERSION`) ;
   - historique : `docs/09-versions.md` (matrice) ;
   - build : nombre de commits de `main` ;
   - étiquettes : `<composant>-v<version>-<build>` posées par la release ;
   - branche principale : `main` ; tests : … ; chemins livrés : `server/`, `app/lib/`, `site/`.
 ```
 
-- **Modèle continu** : correctif par défaut sans question ; mineur quand une fonction visible apparaît, dit dans le message de commit ; majeur seulement après accord de l'utilisateur. Pas de regroupement de commits.
-- **Modèle publié** : comme aujourd'hui (question du niveau, un commit, étiquette `vX.Y.Z`).
+Niveau : correctif par défaut sans question ; mineur quand une fonction visible apparaît, dit dans le message de commit ; majeur seulement après accord de l'utilisateur. Pas de regroupement de commits.
 
 #### 8.6.2 Numéro de version attribué sans conflit
 
@@ -525,7 +513,7 @@ Proposition : **A**, plus proche de l'existant.
 
 | Sujet | Choix proposé |
 |-------|---------------|
-| Les deux modèles dans le skill `release`, choisis par composant dans `CLAUDE.md` | oui (§8.6.1) |
+| ~~Les deux modèles dans le skill `release`~~ | tranché le 2026-12-22 : version continue seule, version publiée supprimée (§8.3.2) |
 | Attribution du numéro sans conflit | option A, contrôle à l'intégration (§8.6.2) |
 | Build | nombre de commits de `main` partout, y compris l'application de pi-appliance (§8.6.3) |
 | Format d'étiquette multi-composant | `<composant>-vX.Y.Z-<build>` (§8.6.4) |

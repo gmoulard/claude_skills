@@ -1,95 +1,57 @@
 ---
 name: release
-description: Publier une version — choisir le niveau (patch/minor/major) avec l'utilisateur, incrémenter le numéro de version, compléter l'historique des versions, regrouper les commits, tagger et pousser. À utiliser dès qu'un commit touche l'application déployée, ou quand l'utilisateur demande une version, un tag ou une release.
+description: Version continue — chaque commit qui change un composant déployé change sa version dans le même commit (correctif par défaut sans question, mineur pour une fonction visible, majeur seulement après accord de l'utilisateur), complète l'historique des versions et le tableau « Versions » du README ; étiquette seulement si le dépôt en pose. À utiliser dès qu'un commit touche un composant déployé, ou quand l'utilisateur demande une version, une étiquette ou une release.
 ---
 
-# Publier une version
+# Version continue
 
-Les paramètres propres au dépôt (fichier qui porte la version, fichiers d'historique, auteur des commits de version, format du tag, branche principale, commande de tests, chemins qui relèvent de l'application) sont dans la section « Paramètres des skills » du `CLAUDE.md` du dépôt. Les lire avant de commencer ; s'il en manque un, le demander à l'utilisateur plutôt que de le deviner.
+Un seul modèle : **la version change à chaque commit qui change un composant déployé**, dans ce même commit. Il n'y a pas de « sortie de version » à part, pas de regroupement de commits : `main` est livré en continu, et la version identifie ce qui tourne ([note technique de gestion](../docs/note-technique-gestion.md), §8).
 
-## 0. Partir d'un état propre
+Les paramètres propres au dépôt (composants et fichiers de version, fichiers d'historique, tableau « Versions » du README, format d'étiquette, branche principale, commande de tests, chemins livrés) sont dans la section « Paramètres des skills » du `CLAUDE.md` du dépôt. Les lire avant de commencer ; s'il en manque un, le demander à l'utilisateur plutôt que de le deviner.
 
-```bash
-git fetch -q origin --tags
-git status --short | grep -v '^??'
-```
+## 1. Faut-il changer une version ?
 
-La seconde commande ne doit rien afficher en dehors des fichiers de cette version : une modification laissée par une autre session ne doit pas partir dans la version. Sinon, s'arrêter et demander à l'utilisateur.
+Regarder ce que le commit change (`git diff --stat`) :
 
-## 1. Faut-il une version ?
+- Fichiers d'un composant déployé (chemins livrés) : oui, étape 2.
+- Documentation seule, outillage annexe, tests, workflows : pas de version.
+- Plusieurs composants touchés : une version par composant touché.
 
-Regarder ce qui change par rapport à la branche principale distante (`git diff --stat origin/<branche>`) :
+## 2. Niveau
 
-- Fichiers de l'application déployée : oui, poser la question (étape 2).
-- Documentation seule, outillage annexe, tests, workflows : en principe pas de version. Committer et pousser sans tag, sans poser la question.
+Le niveau se juge du point de vue de l'utilisateur du service ; une évolution technique invisible (statistiques, suivi, outillage) est un correctif.
 
-## 2. Choisir le niveau avec l'utilisateur
+- **Correctif** (x.y.**Z**) : correction, nettoyage, petit ajustement. Niveau par défaut, **sans question**.
+- **Mineur** (x.**Y**.0) : fonction nouvelle ou comportement visible changé, compatible avec les autres composants. Sans question, mais dit dans le message du commit.
+- **Majeur** (**X**.0.0) : rupture de compatibilité (API, format de données, fichier). **Seulement après l'accord de l'utilisateur** : poser la question (AskUserQuestion). Tant que le majeur vaut 0, une rupture peut passer par le mineur.
 
-Ne jamais incrémenter d'office. Poser la question (AskUserQuestion) au moment de committer, en recommandant un niveau :
+## 3. Dans le même commit
 
-- Patch (x.y.**Z**) : corrections, nettoyage, petits ajustements.
-- Minor (x.**Y**.0) : nouvelle fonctionnalité ou changement de comportement visible.
-- Major (**X**.0.0) : rupture de compatibilité (format de fichier, API publique).
+1. **Numéro** : partir de la version de `origin/<branche>` (`git fetch` d'abord) plus un cran, jamais de la version locale : des sessions en parallèle ne doivent pas prendre le même numéro. La version ne recule jamais et n'est jamais déjà étiquetée.
+2. **Fichier de version** du composant.
+3. **Historique** : une ligne, à la place et au format décidés par le dépôt, avec la date, le composant, la version et ce que voit l'utilisateur en une ou deux phrases (identifiants `D-`/`TODO-` qui le justifient). Jamais complété après coup. Écrire d'après le diff réel, pas de mémoire.
+4. **Tableau « Versions » du README** (et de sa traduction) : version actuelle et dernière modification seulement, avec un lien vers l'historique.
+5. **Tests** du dépôt : ne pas committer si un test échoue.
+6. Message du commit : `<identifiant ou sujet> : <changement>` ; le niveau mineur ou majeur y est dit.
 
-Le niveau se juge du point de vue de l'utilisateur du service : une évolution technique sans effet visible pour lui (statistiques, outillage, endpoint de suivi) est un patch, même si elle ajoute un endpoint. Proposer aussi « pas de changement ».
+Pas de regroupement de commits : un commit par changement, version incluse. Ne jamais réécrire ce qui est déjà poussé.
 
-Appliquer le bump seulement après la réponse.
+## 4. Étiquette et construction
 
-## 3. Préparer le commit de version
+- La construction et la publication (image, APK, IPA, release) sont faites par l'intégration continue, jamais depuis un poste. Le build est celui que le dépôt définit (en général le nombre de commits de `main`).
+- Étiquette : seulement si le dépôt en pose (format dans son `CLAUDE.md`), posée par le workflow de construction ou, à défaut, à la main : `git tag -a <étiquette> -m "<message>"` puis `git push origin <étiquette>`, après avoir vérifié qu'elle correspond au fichier de version. Une étiquette poussée n'est jamais déplacée ni supprimée : une erreur se corrige par une nouvelle version.
+- En session cloud, le proxy git peut refuser les étiquettes : le dire, et donner la commande à lancer depuis la machine de l'utilisateur ou utiliser le workflow du dépôt qui pose l'étiquette.
 
-1. Mettre le nouveau numéro dans le fichier de version.
-2. Ajouter la version dans chaque fichier d'historique : une ligne juste après la dernière, même format, date du jour, auteur et résumé court (dans la langue de chaque fichier). Dans le même commit que le bump, jamais après coup. Écrire le résumé à partir de la liste réelle des changements depuis la dernière version, pas de mémoire :
-
-   ```bash
-   last=$(git tag -l 'v*' --sort=-v:refname | head -1)
-   git log --oneline "$last"..HEAD
-   ```
-
-   Ne retenir que ce que voit l'utilisateur du service : un commit qui ne touche que l'outillage, la CI ou la documentation n'y figure pas.
-3. Lancer toute la suite de tests. Ne pas continuer si un test échoue.
-
-## 4. Un seul commit par version
-
-Regrouper en un seul commit tous les commits locaux de cette version pas encore poussés :
-
-```bash
-git fetch origin <branche>
-git log --oneline origin/<branche>..HEAD        # ce qui sera regroupé
-git reset --soft origin/<branche>
-git commit --author="<auteur>" -m "X.Y.Z : résumé"
-```
-
-Ne jamais squasher ni réécrire ce qui est déjà poussé (branches, tags). Si la branche distante a avancé entre-temps, rebaser d'abord (`git rebase origin/<branche>`), puis regrouper.
-
-## 5. Tag et push
-
-Juste avant de taguer, vérifier que le fichier de version porte bien le numéro du tag (commande d'extraction dans `CLAUDE.md`) : les deux doivent être identiques.
-
-```bash
-git tag -a vX.Y.Z -m "<message de tag>"
-git push origin <branche> vX.Y.Z
-```
-
-Si le dépôt a un workflow de contrôle des tags (voir `CLAUDE.md`), il échoue quand le tag et le fichier de version divergent : un tel échec ne se corrige jamais en déplaçant le tag, mais par une nouvelle version.
-
-- Un commit sans changement de version ne reçoit pas de tag. Ne jamais déplacer ni supprimer un tag déjà poussé.
-- En session cloud (Claude Code sur le web), le proxy git peut n'autoriser que certaines branches : pousser avec `git push origin HEAD:<branche>` ; si le push du tag est refusé (HTTP 403), le signaler et donner à l'utilisateur la commande à lancer depuis sa machine :
-
-  ```bash
-  git fetch origin && git tag -a vX.Y.Z <sha> -m "<message de tag>" && git push origin vX.Y.Z
-  ```
-
-## 6. Après le push
+## 5. Après le push
 
 - Vérifier que le commit est sur la branche distante (`git ls-remote origin refs/heads/<branche>`).
-- Suivre l'intégration continue sur ce commit jusqu'à la fin (et le contrôle du tag s'il a été poussé). Politique d'échec :
-  - erreur réseau passagère (HTTP 5xx, téléchargement d'une dépendance, registre indisponible) : relancer le job **une seule fois** ;
-  - toute autre erreur : lire le journal du job, le rapporter, ne pas relancer en boucle, ne jamais reposer ni déplacer le tag.
+- Suivre l'intégration continue sur ce commit. Politique d'échec :
+  - erreur réseau passagère (HTTP 5xx, dépendance, registre indisponible) : relancer le job **une seule fois** ;
+  - toute autre erreur : lire le journal, le rapporter, ne pas relancer en boucle, ne jamais reposer ni déplacer une étiquette.
 - Si la production se déploie à part (skill `deploy-production`), le proposer, ne jamais le faire sans demande explicite.
 
-## 7. Rapport
+## 6. Rapport
 
-- version, commit, tag (poussé, ou commande à lancer par l'utilisateur) ;
+- composant, version, niveau, commit, étiquette éventuelle ;
 - résultat des tests locaux et de l'intégration continue ;
-- résumé des changements retenus pour l'historique ;
-- **ce qui n'a pas été vérifié** (liste des angles morts du dépôt dans `CLAUDE.md`, plus tout ce qui n'a pas pu être fait dans cette session, par exemple un tag non poussé ou une production pas encore déployée).
+- **ce qui n'a pas été vérifié** (angles morts du dépôt dans `CLAUDE.md`, plus tout ce qui n'a pas pu être fait dans cette session).
