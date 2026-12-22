@@ -34,6 +34,16 @@ Si l'outil `Agent` n'est pas disponible dans ton contexte (les sous-agents ne pe
 
 Quand toutes les actions sont traitées, mettre à jour l'état du lot dans le tableau « Lots » (`[x]` si toutes ses actions sont `[x]`, `[~]` si certaines avancent, `[?]` si tout ce qui reste attend une validation humaine, `[!]` si tout attend l'utilisateur), dans un dernier commit poussé (`git push origin HEAD:<branche>`, jamais `--force`).
 
+## Génération des applications (fin du TODO)
+
+Quand plus aucun lot n'est réalisable (ou à la fin du lot demandé), et **seulement si cela est nécessaire**, faire générer les applications web et mobile :
+
+1. **Nécessaire ?** Une application est à générer si un commit poussé pendant cette exécution a touché son composant déployé (liste « application déployée » du skill `release` du dépôt, ou ses dossiers d'après le paramètre « Génération des applications » du `CLAUDE.md`). Rien de touché : ne rien générer, le dire.
+2. **Lire le paramètre « Génération des applications »** de la section « Paramètres des skills » du `CLAUDE.md` : pour chaque application (web, Android, iPhone…), le workflow GitHub Actions qui la construit et les dossiers qui la déclenchent. Paramètre absent : le dire et ne rien générer, ne rien deviner.
+3. **Vérifier avant de lancer** : un workflow déclenché par le push (`on: push` avec ses `paths`) a déjà construit le dernier commit si l'on a poussé sur la branche qu'il écoute : `gh api "repos/{owner}/{repo}/actions/workflows/<fichier>/runs?head_sha=<sha>&per_page=5"`. Une exécution existe : ne pas en lancer une seconde ; noter son état.
+4. **Sinon, lancer** le workflow à la main sur la branche poussée : `gh api -X POST repos/{owner}/{repo}/actions/workflows/<fichier>/dispatches -f ref=<branche>` (seul `gh api` REST fonctionne). Une génération à la fois par application ; ne pas attendre la fin : relever l'exécution (`.../runs?branch=<branche>&per_page=1`) et rendre son identifiant et son état (`queued`, `in_progress`, `success`, `failure`). Un échec déjà terminé : lire la fin du journal du job et le rapporter ; ne pas corriger sans nouvelle action.
+5. **Jamais** de soumission aux stores (App Store, Google Play), de déploiement en production, de construction d'image de carte SD ni de publication de version sans demande expresse de l'utilisateur ; ces workflows sont exclus même s'ils ont un lancement manuel. Générer l'application ne change aucune version : le numéro a déjà été changé par le commit qui a touché le composant.
+
 ## Sans indication de lot
 
 1. Lire le tableau « Lots » du TODO. Un lot est **réalisable** s'il n'est pas `[x]` et si au moins une de ses actions ouvertes (`[ ]` ou `[~]`) a toutes ses dépendances `[x]` et n'attend pas une décision de l'utilisateur (`[!]`).
@@ -41,6 +51,7 @@ Quand toutes les actions sont traitées, mettre à jour l'état du lot dans le t
 3. S'arrêter seulement quand aucun lot n'est réalisable : tous `[x]`, `[?]` (en attente d'un constat humain) ou `[!]` (en attente de l'utilisateur). Ne jamais s'arrêter parce qu'un lot attend une question : la noter, passer au suivant.
 4. Un lot dont une action échoue (vérifications en échec après deux tentatives de correction, conflit de merge) est abandonné et noté ; ne pas le reprendre dans la même exécution, passer au suivant.
 5. Les questions de tous les lots sont regroupées dans un seul compte rendu final.
+6. Une fois aucun lot réalisable, faire la « Génération des applications » ci-dessus ; son résultat est une ligne de plus du compte rendu : `Génération : <application> <workflow> <état> (<exécution>) | non nécessaire | paramètre absent`.
 
 ## Compte rendu (15 lignes au plus par lot ; en mode tous les lots, une ligne par lot terminé puis les questions regroupées)
 
