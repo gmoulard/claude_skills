@@ -1,6 +1,6 @@
-# Note technique — Gestion de la feuille de route, des règles, des décisions, des skills et des versions
+# Note technique — Gestion de la feuille de route, des règles, des décisions, des agents, des skills et des versions
 
-Cette note décrit la méthode commune aux dépôts qui utilisent ces skills : comment s'écrivent et vivent les règles de gestion, les questions ouvertes, les décisions et la feuille de route (TODO), comment les skills et l'agent `todo-lot` s'y branchent, et comment se numérotent, construisent et publient les versions (§8). Elle est générique : les chemins et valeurs propres à un dépôt sont dans la section « Paramètres des skills » de son `CLAUDE.md` (voir §7).
+Cette note décrit la méthode commune aux dépôts qui utilisent ces skills : comment s'écrivent et vivent les règles de gestion, les questions ouvertes, les décisions et la feuille de route (TODO), comment les skills et les agents s'y branchent (TODO Manager, Developer `todo-lot`, Quality & Security Reviewer, §6), et comment se numérotent, construisent et publient les versions (§8). Elle est générique : les chemins et valeurs propres à un dépôt sont dans la section « Paramètres des skills » de son `CLAUDE.md` (voir §7).
 
 Les règles détaillées font foi dans les skills eux-mêmes ([`todo`](../todo/SKILL.md), [`todo-lot`](../agents/todo-lot.md), [`spec-sync`](../spec-sync/SKILL.md), [`clarify-request`](../clarify-request/SKILL.md), [`release`](../release/SKILL.md), [`deploy-production`](../deploy-production/SKILL.md)) ; cette note les rassemble et explique comment elles s'articulent. En cas d'écart, le skill l'emporte, et l'écart est à corriger ici.
 
@@ -183,15 +183,95 @@ Un lot `LOT-n` groupe 2 à 8 actions cohérentes (mêmes fichiers, même sujet, 
 - État du lot : `[ ]` rien commencé, `[~]` en cours, `[!]` tout ce qui reste attend l'utilisateur, `[x]` toutes ses actions `[x]`.
 - Une nouvelle action rejoint le lot ouvert du même sujet, ou crée un lot.
 
-## 6. Agent `todo-lot`
+### 5.6 Fiches de lots (proposition non validée)
 
-Sous-agent ([`agents/todo-lot.md`](../agents/todo-lot.md)) qui réalise un lot dans un contexte séparé, pour ménager les tokens de la session principale.
+Le TODO reste le référentiel global du travail. Chaque lot reçoit en plus une **fiche** indépendante, son contrat d'exécution. Buts : ne pas transmettre tout le TODO et toute la spécification à chaque agent, limiter les tokens, permettre des lots en parallèle, définir précisément le travail attendu et garder la traçabilité entre spécification, TODO, code, tests et validation.
+
+- **Emplacement** : un fichier par lot, par exemple `docs/todo/lots/LOT-1.md` (chemin exact dans les paramètres du dépôt). Le tableau « Lots » du TODO garde identifiant, titre, actions, dépendances, état, et ajoute le chemin de la fiche.
+- **Contenu** : identifiant du lot ; objectif fonctionnel ; règles et décisions applicables, **citées par leur identifiant, jamais recopiées** ; actions concernées ; périmètre (inclus, exclu) ; dépendances et prérequis ; fichiers ou composants touchés s'ils sont connus ; critères d'acceptation vérifiables ; scénarios de tests attendus ; documentation à mettre à jour ; exigences de sécurité ; état ; compte rendu de réalisation ; compte rendu de validation.
+- **Rédaction** : par le TODO Manager (§6.1). La fiche doit suffire au Developer pour travailler sans inventer de comportement ; une ambiguïté non décidée devient une question `Q-` et bloque la partie concernée. Un changement de périmètre ou de critères se trace dans la spécification et dans la fiche.
+
+## 6. Agents
+
+La méthode répartit le travail entre trois rôles aux responsabilités distinctes. Seul le Developer existe aujourd'hui sous forme d'agent ([`todo-lot`](../agents/todo-lot.md)) ; le TODO Manager est tenu par la session principale avec le skill [`todo`](../todo/SKILL.md) ; le Quality & Security Reviewer, les fiches de lots (§5.6) et le cycle du §6.4 sont une **proposition non validée** (écarts au §6.5).
+
+### 6.1 TODO Manager
+
+Prépare, organise et orchestre le travail, sans écrire le code :
+
+- dialogue avec l'utilisateur pour préciser le besoin ([`clarify-request`](../clarify-request/SKILL.md)) ;
+- écrit les spécifications ; relève règles, questions ouvertes et décisions nécessaires (§4) ;
+- affine les actions du TODO, découpe en lots (§5.5), écrit et tient les fiches de lots (§5.6) ;
+- repère les dépendances entre lots et ce qui peut tourner en parallèle (§6.4.2) ;
+- prépare les missions des Developers, suit leurs comptes rendus, met à jour le TODO et les documents.
+
+Il n'invente pas de décision métier et ne tient pas une action pour validée sur la seule parole de son exécutant.
+
+### 6.2 Developer : agent `todo-lot`
+
+Réalise un lot ([`agents/todo-lot.md`](../agents/todo-lot.md)) dans un contexte séparé, pour ménager les tokens de la session principale. Il lit la fiche (ou la ligne du lot) et seulement les documents utiles ; respecte spécification et règles ; fait les modifications du périmètre, les tests, la documentation ; signale écarts, ambiguïtés et décisions manquantes. Il ne modifie jamais la spécification en silence pour justifier son code et ne prononce pas la validation de son propre travail.
 
 - **Lancement** depuis la session principale : « Réalise LOT-n avec l'agent todo-lot », un lot à la fois (tous modifient le TODO). Deux lots en parallèle seulement s'ils ne touchent pas les mêmes fichiers de spécification, chacun dans son worktree.
 - **Lecture économe** : `grep` ciblés (paramètres du `CLAUDE.md`, ligne du lot, chaque action, chaque `RG-`/`Q-`/`D-` cité) plutôt que des fichiers entiers.
 - **Pour chaque action** : vérifier les dépendances ; si elle attend une décision, ne rien trancher et préparer la question (2 à 4 choix, la proposition en premier) ; sinon faire le travail, mettre à jour spécification et TODO, lancer les vérifications du dépôt.
 - **Une action = un commit poussé**, message `<identifiant> : <ce qui a été fait>`. Push avec jusqu'à 4 essais ; branche distante avancée : `fetch` puis `merge`, jamais `--force` ; conflit : arrêt du lot.
 - **Compte rendu** de 15 lignes au plus : actions faites, non commencées, questions pour l'utilisateur, état du push. La session principale pose les questions à l'utilisateur et trace les décisions (§4.4).
+
+### 6.3 Quality & Security Reviewer
+
+Contrôle, après le développement et indépendamment du Developer, le code, les tests et la documentation. Il ne se contente pas du compte rendu : il vérifie lui-même ce qu'il faut pour conclure.
+
+| Domaine | Contrôles |
+|---------|-----------|
+| Conformité fonctionnelle | spécification, règles et décisions respectées ; critères d'acceptation ; cas limites |
+| Qualité technique | architecture cohérente ; code lisible et maintenable ; gestion des erreurs ; conventions du projet ([`code-style`](../code-style/SKILL.md)) ; ni code mort ni complexité injustifiée |
+| Tests | tests unitaires et d'intégration pertinents ; scénarios fonctionnels couverts ; cas d'échec ; pas de régression |
+| Sécurité | authentification et autorisations ; données personnelles et sensibles ; secrets et clés ; API et communications ; validation des entrées ; dépendances vulnérables ; exposition de données |
+| Documentation | conforme au code livré ([`spec-sync`](../spec-sync/SKILL.md)) ; README, schémas, API à jour ; aucun comportement annoncé mais absent ; décisions tracées |
+
+**Rapport de validation**, écrit dans la fiche du lot : contrôles faits, critères satisfaits, anomalies, risques de sécurité et leur gravité, corrections exigées, contrôles restants, conclusion **accepté**, **refusé** ou **accepté sous réserves**. Une vulnérabilité critique, une non-conformité majeure ou un critère non satisfait bloque la validation. Le Developer corrige, le Reviewer contrôle à nouveau. La validation technique n'autorise pas la mise en production ([`deploy-production`](../deploy-production/SKILL.md)) : l'utilisateur la décide.
+
+### 6.4 Orchestration
+
+#### 6.4.1 Cycle d'un lot
+
+```mermaid
+flowchart TD
+  U[Besoin de l'utilisateur] --> M[TODO Manager : besoin formalisé<br/>spécification à jour]
+  M --> L[Actions affinées, lots, fiches<br/>dépendances et parallélisme vérifiés]
+  L --> D[Developer : code, tests, documentation<br/>action en état fait]
+  D --> R{Reviewer : contrôles indépendants}
+  R -- refusé ou réserves --> D
+  R -- accepté --> V[Critères constatés : action validée<br/>TODO et fiche à jour, Todo-done.md]
+  V --> S[Code, spécification, documentation et suivi<br/>synchronisés dans les commits]
+```
+
+#### 6.4.2 Exécution parallèle
+
+Plusieurs Developers peuvent travailler en parallèle sur des lots indépendants. Avant de les lancer, le TODO Manager vérifie : aucune dépendance bloquante, modifications compatibles, pas de fichiers communs (sinon coordination explicite), interfaces entre composants cohérentes, résultats intégrables sans décision intermédiaire. Chaque lot parallèle tourne dans son worktree.
+
+#### 6.4.3 Maîtrise des tokens
+
+- Transmettre à chaque agent la fiche et les seules références nécessaires ; pas de lecture systématique de toute la spécification ; recherches ciblées pour les règles et décisions citées.
+- Comptes rendus réduits à ce qui sert à l'orchestrateur.
+- Pas d'agents redondants ni d'agent pour une tâche trop petite ou trop dépendante d'une autre.
+- Contrôle approfondi réservé aux travaux qui le justifient, sans jamais sauter la validation obligatoire.
+
+Le nombre d'agents dépend de la nature du travail, du parallélisme possible, des risques et du coût de coordination : on cherche le meilleur rapport entre tokens, délai, qualité et fiabilité.
+
+#### 6.4.4 Responsabilités
+
+Le TODO Manager organise et suit ; le Developer réalise et fournit les preuves ; le Reviewer contrôle. L'utilisateur reste seul décisionnaire des choix métier non définis, des arbitrages et de la mise en production. Aucun agent ne tient une décision non validée pour une règle.
+
+### 6.5 Écarts avec les skills actuels
+
+| Proposition | État actuel | À faire une fois validée |
+|-------------|-------------|--------------------------|
+| Fiches de lots `docs/todo/lots/LOT-n.md` (§5.6) | le lot n'est qu'une ligne du tableau « Lots » | modèle de fiche dans `todo/template/`, règles dans le skill `todo`, chemin dans les paramètres |
+| `todo-lot` lit la fiche du lot | il lit la ligne du lot et chaque action par `grep` | lecture de la fiche dans `agents/todo-lot.md` |
+| `todo-lot` passe en `[x]` quand les critères sont constatés | il peut cocher `[x]` lui-même | ne laisser que `[~]` ; `[x]` après le rapport du Reviewer |
+| Agent Quality & Security Reviewer (§6.3) | aucun | nouvel agent `agents/` ; état du lot « en validation » dans le skill `todo` |
+| TODO Manager | session principale avec le skill `todo` | rester ainsi, ou en faire un agent |
 
 ## 7. Skills
 
@@ -206,7 +286,7 @@ Sous-agent ([`agents/todo-lot.md`](../agents/todo-lot.md)) qui réalise un lot d
 | [`release`](../release/SKILL.md) | Publier une version : niveau, numéro, historique, étiquette (§8) |
 | [`deploy-production`](../deploy-production/SKILL.md) | Mettre en production par une branche dédiée ; contrôle de la version servie (§8.6.6) |
 | [`debug-frontend`](../debug-frontend/SKILL.md) | Diagnostiquer un bug d'interface avec Playwright |
-| Agent [`todo-lot`](../agents/todo-lot.md) | Réaliser un lot (§6) |
+| Agent [`todo-lot`](../agents/todo-lot.md) | Developer : réaliser un lot (§6.2) |
 
 ### 7.2 Skills génériques, paramètres dans le dépôt
 
