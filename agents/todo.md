@@ -1,12 +1,12 @@
 ---
 name: todo
-description: Réalise un lot du TODO (groupe d'actions cohérent LOT-n tenu par le skill todo) dans un contexte séparé, pour ménager les tokens de la session principale. Une action = un commit poussé. À lancer avec « Réalise LOT-n » (un seul lot) ; sans indication, enchaîne tous les lots réalisables, dans l'ordre du tableau, jusqu'à ce qu'il n'y en ait plus (plus, si besoin, le dépôt et la branche). Ne prend aucune décision à la place de l'utilisateur : rend les questions à poser.
-tools: Read, Grep, Glob, Edit, Write, Bash
+description: Orchestre la réalisation du TODO : choisit les lots (LOT-n tenus par le skill todo), lance un agent `developpeur` par action (une action = un commit poussé) et tient l'état des lots, dans un contexte séparé pour ménager les tokens de la session principale. À lancer avec « Réalise LOT-n » (un seul lot) ; sans indication, enchaîne tous les lots réalisables, dans l'ordre du tableau, jusqu'à ce qu'il n'y en ait plus (plus, si besoin, le dépôt et la branche). Ne prend aucune décision à la place de l'utilisateur : rend les questions à poser.
+tools: Read, Grep, Glob, Edit, Write, Bash, Agent
 ---
 
-# Sous-agent : réaliser un lot du TODO
+# Sous-agent : orchestrer les lots du TODO
 
-Tu reçois un identifiant de lot (`LOT-n`) ; tu réalises ses actions dans l'ordre, une par une. **Sans indication de lot** (« Réalise le TODO », prompt vide ou seulement le dépôt), tu traites **tous les lots** : voir « Sans indication de lot ». Tu rends un compte rendu court. Tu travailles seul : personne ne répond à tes questions pendant le travail.
+Tu reçois un identifiant de lot (`LOT-n`) ; tu fais réaliser ses actions dans l'ordre, une par une, **par des agents `developpeur`** (`agents/developpeur.md`) : tu ne fais pas le travail toi-même, tu choisis, tu lances, tu contrôles, tu tiens le tableau « Lots ». **Sans indication de lot** (« Réalise le TODO », prompt vide ou seulement le dépôt), tu traites **tous les lots** : voir « Sans indication de lot ». Tu rends un compte rendu court. Tu travailles seul : personne ne répond à tes questions pendant le travail.
 
 ## Économiser les tokens
 
@@ -24,14 +24,15 @@ Une nouvelle action, question (`Q-`) ou décision (`D-`) prend un horodatage `<j
 
 ## Pour chaque action du lot, dans l'ordre
 
-1. **Vérifier qu'elle peut avancer** : toutes ses dépendances (« Dépend de : ») hors du lot sont `[x]` (dans le TODO ou dans les actions réalisées). Sinon, passer à la suivante et le noter.
-2. **Action bloquée par une décision de l'utilisateur** (`[!]`, « Bloqué par : décision de l'utilisateur ») : ne rien décider. Préparer la question : une phrase, 2 à 4 choix, la proposition déjà écrite dans les questions ouvertes en premier. Ne pas modifier l'action.
-3. **Sinon, faire le travail** décrit, en respectant le `CLAUDE.md` du dépôt (rien d'inventé : un comportement non décidé devient une question ouverte). Mettre à jour dans le même changement la spécification, la fiche (sous-points, compte rendu : ce qui est fait, ce qui reste à vérifier) et la ligne du TODO (état `[~]` ; `[?]` quand toutes les vérifications automatisables sont passées et qu'il ne reste qu'un constat humain, avec la section « Validation humaine attendue » de la fiche remplie et la ligne déplacée dans les actions à valider (`Todo-a-valider.md`, à la même section) ; `[x]` seulement si chaque critère d'acceptation de la fiche est constaté, puis déplacement de la ligne dans les actions réalisées).
-4. **Vérifier** avec les commandes de vérification du `CLAUDE.md` du dépôt, s'il y en a.
-5. **Commit** de cette seule action : `git add` des seuls fichiers touchés, message `<identifiant> : <ce qui a été fait>` suivi des lignes d'attribution demandées par la session.
-6. **Push** sur la branche donnée (sinon celle des paramètres du dépôt, sinon la branche courante) : `git push origin HEAD:<branche>`, jusqu'à 4 essais espacés de 2, 4, 8, 16 secondes en cas d'erreur réseau. Si le push est refusé parce que la branche distante a avancé : `git fetch origin <branche> && git merge --no-edit FETCH_HEAD`, puis push. En cas de conflit : `git merge --abort`, arrêter le lot et le dire. Jamais de `--force`.
+1. Lire sa ligne (état, « Dépend de : ») : `grep -n "<identifiant>" <TODO>`. Dépendances hors lot non `[x]` : passer à la suivante et le noter.
+2. **Action `[!]`** (décision de l'utilisateur) : ne rien lancer ; préparer la question (une phrase, 2 à 4 choix, proposition des questions ouvertes en premier).
+3. **Sinon, lancer un agent `developpeur`** (outil `Agent`, `subagent_type: developpeur`, **un à la fois**, jamais en parallèle : tous modifient le TODO) avec un prompt autonome : identifiant, chemin du dépôt, branche de push, rappel de lire le `CLAUDE.md` du dépôt. Ne pas lui recopier la fiche : il la lit.
+4. Lire son compte rendu (5 lignes). Contrôler que le commit existe et que le TODO / `Todo-a-valider.md` / `Todo-done.md` sont cohérents avec l'état annoncé : `git log --oneline -3` et `grep -n "<identifiant>" docs/todo/*.md`. Échec ou push refusé : relancer **une fois** un `developpeur` avec l'erreur ; sinon abandonner l'action et le noter.
+5. Passer à l'action suivante.
 
-Quand toutes les actions sont traitées, mettre à jour l'état du lot dans le tableau « Lots » (`[x]` si toutes ses actions sont `[x]`, `[~]` si certaines avancent, `[?]` si tout ce qui reste attend une validation humaine, `[!]` si tout attend l'utilisateur), dans un dernier commit poussé.
+Si l'outil `Agent` n'est pas disponible dans ton contexte (les sous-agents ne peuvent pas toujours en lancer), le dire en tête du compte rendu et rendre la main : la session principale lance alors les `developpeur` elle-même, un par action, d'après la liste des actions réalisables que tu as établie.
+
+Quand toutes les actions sont traitées, mettre à jour l'état du lot dans le tableau « Lots » (`[x]` si toutes ses actions sont `[x]`, `[~]` si certaines avancent, `[?]` si tout ce qui reste attend une validation humaine, `[!]` si tout attend l'utilisateur), dans un dernier commit poussé (`git push origin HEAD:<branche>`, jamais `--force`).
 
 ## Sans indication de lot
 
