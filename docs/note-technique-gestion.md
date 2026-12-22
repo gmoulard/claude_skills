@@ -83,6 +83,7 @@ Organisation type d'un dépôt de spécification (les noms exacts sont dans le `
 | `docs/todo/TODO.md` | Feuille de route : une ligne par action ouverte, lots | `TODO-…`, `LOT-n` |
 | `docs/todo/item/<identifiant>.md` | Fiche d'une action : détail, critères d'acceptation, compte rendu | `TODO-…` |
 | `docs/todo/Todo-done.md` | Actions réalisées et validées, mêmes sections que le TODO | `TODO-…` |
+| `docs/todo/Todo-a-valider.md` | Actions faites en attente d'un constat humain (`[?]`) | `TODO-…` |
 | `docs/todo/Todo-ithem-for-todo.md` | Boîte de réception : demandes en vrac de l'utilisateur | — |
 
 **Ordre de priorité** en cas d'écart : règles métier, puis décisions (la plus récente l'emporte), puis cahier des charges, puis parcours et modèle économique, puis identité de marque (apparence seulement). Un dépôt qui réutilise les règles d'un autre les place juste après ses propres décisions et les cite avec un préfixe (`NL-RG-PAR-15`, par exemple).
@@ -182,7 +183,8 @@ Règles complètes : skill [`todo`](../todo/SKILL.md) ; modèles dans [`todo/tem
 
 - `TODO.md` : légende, tableau « Lots », puis une section numérotée par étape, dans l'ordre de construction de la spécification ; `## 0. Ménage du dépôt` et `## 1. Décisions` toujours présentes.
 - `item/<identifiant>.md` : une fiche par action (§5.2), gardée après réalisation ; `h` à la place de `:` dans le nom (`item/TODO-6may26-22h12-583.md`), le `:` étant interdit sous Windows.
-- `Todo-done.md` : mêmes sections, actions réalisées et validées (`[x]`) et actions à valider par une personne (`[?]`), une ligne chacune, lien vers la fiche.
+- `Todo-done.md` : mêmes sections, actions réalisées et validées (`[x]`), une ligne chacune, lien vers la fiche.
+- `Todo-a-valider.md` : mêmes sections, actions `[?]` faites dont seul un constat humain reste, une ligne chacune, lien vers la fiche.
 - `Todo-ithem-for-todo.md` : boîte de réception ; vide en fin de travail.
 - `todo-filter.js` et `todo-filter.css` : filtres par état, seulement si le TODO est publié sur un site.
 
@@ -220,7 +222,7 @@ stateDiagram-v2
 ```
 
 - Ne jamais cocher `[x]` sans avoir constaté chaque critère : laisser `[~]` (ou `[?]` si seul un constat humain manque) et dire ce qui manque.
-- `[?]` : toutes les vérifications automatisables (tests, analyse, vérifications de documents) sont passées ; ce qui reste est un constat humain (essai sur un vrai appareil, relecture, accord), décrit dans la section « Validation humaine attendue » de la fiche. On n'écrit `[?]` qu'après avoir lancé ces vérifications. Une action `[?]` est **déplacée dans `Todo-done.md`**, à la même section : le TODO ne garde que `[ ]`, `[~]` et `[!]`. Quand la personne a constaté, `[x]` à sa place ; si elle trouve un défaut, la ligne retourne dans le TODO en `[~]`.
+- `[?]` : toutes les vérifications automatisables (tests, analyse, vérifications de documents) sont passées ; ce qui reste est un constat humain (essai sur un vrai appareil, relecture, accord), décrit dans la section « Validation humaine attendue » de la fiche. On n'écrit `[?]` qu'après avoir lancé ces vérifications. Une action `[?]` est **déplacée dans `Todo-a-valider.md`**, à la même section : le TODO ne garde que `[ ]`, `[~]` et `[!]`. Quand la personne a constaté, `[x]` et la ligne passe dans `Todo-done.md` ; si elle trouve un défaut, la ligne retourne dans le TODO en `[~]`.
 - Une action dont un sous-point de la fiche reste ouvert reste dans le TODO.
 - Une section entièrement réalisée reste dans le TODO avec « Tout est réalisé : voir Actions réalisées ».
 - Une décision de l'utilisateur notée dans la fiche porte sa date (« Tranché le AAAA-MM-JJ : … ») et se reporte dans la spécification.
@@ -229,8 +231,8 @@ stateDiagram-v2
 
 1. **Avant de travailler** : lire `Todo-ithem-for-todo.md`. Chaque demande devient une action horodatée, ligne et fiche (ou complète la fiche d'une action existante), ou une question `Q-` si c'est une décision à prendre ; puis elle est retirée du fichier.
 2. **Pendant** : lire la spécification du comportement touché ([`spec-sync`](../spec-sync/SKILL.md)).
-3. **Fonction réalisée** : la dire dans la spécification, passer l'action en `[~]`, compléter le compte rendu de la fiche ; quand les vérifications automatisables sont passées et qu'il ne reste qu'un constat humain, passer en `[?]`, remplir « Validation humaine attendue » et déplacer la ligne dans `Todo-done.md`.
-4. **Critères constatés** : `[x]` ; la ligne est dans `Todo-done.md` à la même section (déplacée depuis le TODO, ou déjà là en `[?]`) ; la fiche reste.
+3. **Fonction réalisée** : la dire dans la spécification, passer l'action en `[~]`, compléter le compte rendu de la fiche ; quand les vérifications automatisables sont passées et qu'il ne reste qu'un constat humain, passer en `[?]`, remplir « Validation humaine attendue » et déplacer la ligne dans `Todo-a-valider.md`.
+4. **Critères constatés** : `[x]` ; la ligne est déplacée dans `Todo-done.md` à la même section (depuis le TODO, ou depuis `Todo-a-valider.md` pour une action `[?]`) ; la fiche reste.
 5. **Commit** : le TODO change dans le même commit que le travail.
 
 ### 5.5 Lots
@@ -539,10 +541,10 @@ grep -rhoE 'id="(rg-[a-z]+-[0-9]{2}|q-[0-9]{2,3}|d-[0-9]{2,3}|(q|d|todo)-[0-9]{1
 comm -23 /tmp/cites /tmp/definis
 
 # actions du TODO en double (doit être vide)
-grep -ohE '\*\*\[?TODO-([0-9]+\.[0-9]+|[0-9]{1,2}[a-z]{3}[0-9]{2}-[0-9]{2}:[0-9]{2}-[0-9]{1,3})' docs/todo/TODO.md docs/todo/Todo-done.md | sort | uniq -d
+grep -ohE '\*\*\[?TODO-([0-9]+\.[0-9]+|[0-9]{1,2}[a-z]{3}[0-9]{2}-[0-9]{2}:[0-9]{2}-[0-9]{1,3})' docs/todo/TODO.md docs/todo/Todo-a-valider.md docs/todo/Todo-done.md | sort | uniq -d
 
-# chaque action ouverte (TODO) ou à valider (`[?]` de Todo-done.md) a sa fiche avec ses critères (doit être vide)
-for id in $(cat docs/todo/TODO.md | grep -oE '^\s*- \[[ ~!]\] \*\*\[?TODO-[^]*]+' | grep -oE 'TODO-.*') $(grep -oE '^\s*- \[\?\] \*\*\[?TODO-[^]*]+' docs/todo/Todo-done.md | grep -oE 'TODO-.*'); do
+# chaque action ouverte (TODO) ou à valider (`[?]` de Todo-a-valider.md) a sa fiche avec ses critères (doit être vide)
+for id in $(cat docs/todo/TODO.md | grep -oE '^\s*- \[[ ~!]\] \*\*\[?TODO-[^]*]+' | grep -oE 'TODO-.*') $(grep -oE '^\s*- \[\?\] \*\*\[?TODO-[^]*]+' docs/todo/Todo-a-valider.md | grep -oE 'TODO-.*'); do
   grep -q "Critères d'acceptation" "docs/todo/item/$(echo "$id" | tr : h).md" 2>/dev/null || echo "$id"
 done
 ```
