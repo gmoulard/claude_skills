@@ -53,11 +53,11 @@
     })
     .filter(Boolean);
 
-  // Nombre d'actions numérotées (TODO-x.y) par état, affiché dans chaque filtre.
+  // Nombre d'actions (TODO-x.y ou TODO-<horodatage>) par état, affiché dans chaque filtre.
   const counts = { done: 0, progress: 0, todo: 0, blocked: 0 };
   for (const { item, state } of items) {
     const strong = item.querySelector(":scope > strong");
-    if (strong && /^TODO-\d+\.\d+$/.test(strong.textContent.trim())) counts[state] += 1;
+    if (strong && /^TODO-(\d+\.\d+|\d{1,2}[a-z]{3}\d{2}-\d{2}:\d{2}-\d{1,3})$/.test(strong.textContent.trim())) counts[state] += 1;
   }
   for (const [state, input] of Object.entries(filters)) {
     if (!input || !input.parentElement) continue;
