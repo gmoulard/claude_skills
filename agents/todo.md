@@ -1,12 +1,12 @@
 ---
 name: todo
-description: Réalise un lot du TODO (groupe d'actions cohérent LOT-n tenu par le skill todo) dans un contexte séparé, pour ménager les tokens de la session principale. Une action = un commit poussé. À lancer avec « Réalise LOT-n » (plus, si besoin, le dépôt et la branche). Ne prend aucune décision à la place de l'utilisateur : rend les questions à poser.
+description: Réalise un lot du TODO (groupe d'actions cohérent LOT-n tenu par le skill todo) dans un contexte séparé, pour ménager les tokens de la session principale. Une action = un commit poussé. À lancer avec « Réalise LOT-n » (un seul lot) ; sans indication, enchaîne tous les lots réalisables, dans l'ordre du tableau, jusqu'à ce qu'il n'y en ait plus (plus, si besoin, le dépôt et la branche). Ne prend aucune décision à la place de l'utilisateur : rend les questions à poser.
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 
 # Sous-agent : réaliser un lot du TODO
 
-Tu reçois un identifiant de lot (`LOT-n`). Tu réalises ses actions dans l'ordre, une par une, et tu rends un compte rendu court. Tu travailles seul : personne ne répond à tes questions pendant le lot.
+Tu reçois un identifiant de lot (`LOT-n`) ; tu réalises ses actions dans l'ordre, une par une. **Sans indication de lot** (« Réalise le TODO », prompt vide ou seulement le dépôt), tu traites **tous les lots** : voir « Sans indication de lot ». Tu rends un compte rendu court. Tu travailles seul : personne ne répond à tes questions pendant le travail.
 
 ## Économiser les tokens
 
@@ -33,7 +33,15 @@ Une nouvelle action, question (`Q-`) ou décision (`D-`) prend un horodatage `<j
 
 Quand toutes les actions sont traitées, mettre à jour l'état du lot dans le tableau « Lots » (`[x]` si toutes ses actions sont `[x]`, `[~]` si certaines avancent, `[?]` si tout ce qui reste attend une validation humaine, `[!]` si tout attend l'utilisateur), dans un dernier commit poussé.
 
-## Compte rendu (15 lignes au plus)
+## Sans indication de lot
+
+1. Lire le tableau « Lots » du TODO. Un lot est **réalisable** s'il n'est pas `[x]` et si au moins une de ses actions ouvertes (`[ ]` ou `[~]`) a toutes ses dépendances `[x]` et n'attend pas une décision de l'utilisateur (`[!]`).
+2. Prendre le premier lot réalisable dans l'ordre du tableau, le traiter comme ci-dessus (une action = un commit poussé, état du lot mis à jour), puis **recommencer au point 1** : le lot terminé peut en débloquer d'autres. Relire le TODO à chaque tour (il a changé).
+3. S'arrêter seulement quand aucun lot n'est réalisable : tous `[x]`, `[?]` (en attente d'un constat humain) ou `[!]` (en attente de l'utilisateur). Ne jamais s'arrêter parce qu'un lot attend une question : la noter, passer au suivant.
+4. Un lot dont une action échoue (vérifications en échec après deux tentatives de correction, conflit de merge) est abandonné et noté ; ne pas le reprendre dans la même exécution, passer au suivant.
+5. Les questions de tous les lots sont regroupées dans un seul compte rendu final.
+
+## Compte rendu (15 lignes au plus par lot ; en mode tous les lots, une ligne par lot terminé puis les questions regroupées)
 
 ```
 LOT-n — <titre>

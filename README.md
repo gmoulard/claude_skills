@@ -24,7 +24,7 @@ Sous-agents pour Claude Code, dans [`agents/`](agents/). Un sous-agent travaille
 
 | Agent | Description |
 |-------|-------------|
-| [`todo`](agents/todo.md) | Réalise un lot du TODO (`LOT-n`, groupe d'actions cohérent défini par le skill [`todo`](todo/SKILL.md)) : une action = un commit poussé ; rend les questions qui attendent une décision de l'utilisateur. Lancement : « Réalise LOT-3 avec l'agent todo ». |
+| [`todo`](agents/todo.md) | Réalise un lot du TODO (`LOT-n`, groupe d'actions cohérent défini par le skill [`todo`](todo/SKILL.md)) : une action = un commit poussé ; rend les questions qui attendent une décision de l'utilisateur. Lancement : « Réalise LOT-3 avec l'agent todo » (un lot) ou « Réalise le TODO avec l'agent todo » (tous les lots réalisables, à la suite). |
 
 ## Paramètres propres au dépôt
 
