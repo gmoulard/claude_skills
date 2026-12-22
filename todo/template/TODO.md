@@ -2,7 +2,7 @@
 
 Feuille de route de <projet>, dans l'ordre de construction de la [spécification](<chemin de la spécification>). Les numéros entre parenthèses renvoient à ses sections.
 
-États : `[ ]` à faire ; `[~]` en cours ou à vérifier (fait, mais pas encore validé) ; `[!]` bloqué (attend une décision, un accès ou un matériel : la raison est dite) ; `[x]` réalisé et validé. Une action ouverte dit de quoi elle dépend (« Dépend de : ») et ses critères d'acceptation ; elle n'est cochée `[x]` qu'une fois ses critères remplis. Les actions réalisées tiennent sur une ligne ; une fois validées, elles sont déplacées dans [Actions réalisées](Todo-done.md), sauf si un de leurs points reste ouvert.
+États : `[ ]` à faire ; `[~]` en cours ou à vérifier (fait, mais pas encore validé) ; `[!]` bloqué (attend une décision, un accès ou un matériel : la raison est dite) ; `[x]` réalisé et validé. Une action ouverte tient sur une ligne et dit de quoi elle dépend (« Dépend de : ») ; son détail et ses critères d'acceptation sont dans sa fiche (`item/<identifiant>.md`, `h` à la place de `:`). Elle n'est cochée `[x]` qu'une fois ses critères remplis. Une fois validée, elle est déplacée dans [Actions réalisées](Todo-done.md), sauf si un des points de sa fiche reste ouvert.
 
 <!-- Filtres : seulement si le TODO est publié sur un site qui charge todo-filter.js et todo-filter.css ; sinon supprimer ce bloc. -->
 <div id="todo-filters" class="todo-filters" role="group" aria-label="Filtrer les actions">
@@ -26,16 +26,11 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 
 ## 1. Décisions
 
-- [!] **TODO-6may26-19:00-333**: <question à trancher> (<section>). Dépend de : aucune.
-  - Critères d'acceptation : <choix fait par l'utilisateur, écrit dans la spécification (section)>. Bloqué par : décision de l'utilisateur.
+- [!] **[TODO-6may26-19:00-333](item/TODO-6may26-19h00-333.md)**: <question à trancher> (<section>). Dépend de : aucune. Bloqué par : décision de l'utilisateur (Q-…).
 
 ## 2. Étape 1 — <nom>
 
 ### <Sous-partie> (<section>)
 
-- [ ] **TODO-6may26-20:00-101**: <action>. Dépend de : <TODO-x.y | aucune>.
-  - Critères d'acceptation : <ce qui doit être constaté pour cocher `[x]`>.
-- [~] **TODO-6may26-20:05-742**: <action réalisée, pas encore validée : ce qui est fait, ce qui reste à vérifier>. Dépend de : <…>.
-  - Critères d'acceptation : <…>.
-  - [x] <sous-point réalisé>.
-  - [ ] <sous-point restant>.
+- [ ] **[TODO-6may26-20:00-101](item/TODO-6may26-20h00-101.md)**: <action>. Dépend de : <TODO-x.y | aucune>.
+- [~] **[TODO-6may26-20:05-742](item/TODO-6may26-20h05-742.md)**: <action réalisée, pas encore validée>. Dépend de : <…>.
