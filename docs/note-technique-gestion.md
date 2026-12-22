@@ -1,8 +1,8 @@
 # Note technique — Gestion de la feuille de route, des règles, des décisions, des agents, des skills et des versions
 
-Cette note décrit la méthode commune aux dépôts qui utilisent ces skills : comment s'écrivent et vivent les règles de gestion, les questions ouvertes, les décisions et la feuille de route (TODO), comment les skills et les agents s'y branchent (TODO Manager, Developer `todo-lot`, Quality & Security Reviewer, §6), et comment se numérotent, construisent et publient les versions (§8). Elle est générique : les chemins et valeurs propres à un dépôt sont dans la section « Paramètres des skills » de son `CLAUDE.md` (voir §7).
+Cette note décrit la méthode commune aux dépôts qui utilisent ces skills : comment s'écrivent et vivent les règles de gestion, les questions ouvertes, les décisions et la feuille de route (TODO), comment les skills et les agents s'y branchent (TODO Manager, Developer `todo`, Quality & Security Reviewer, §6), et comment se numérotent, construisent et publient les versions (§8). Elle est générique : les chemins et valeurs propres à un dépôt sont dans la section « Paramètres des skills » de son `CLAUDE.md` (voir §7).
 
-Les règles détaillées font foi dans les skills eux-mêmes ([`todo`](../todo/SKILL.md), [`todo-lot`](../agents/todo-lot.md), [`spec-sync`](../spec-sync/SKILL.md), [`clarify-request`](../clarify-request/SKILL.md), [`release`](../release/SKILL.md), [`deploy-production`](../deploy-production/SKILL.md)) ; cette note les rassemble et explique comment elles s'articulent. En cas d'écart, le skill l'emporte, et l'écart est à corriger ici.
+Les règles détaillées font foi dans les skills eux-mêmes ([`todo`](../todo/SKILL.md), [`todo`](../agents/todo.md), [`spec-sync`](../spec-sync/SKILL.md), [`clarify-request`](../clarify-request/SKILL.md), [`release`](../release/SKILL.md), [`deploy-production`](../deploy-production/SKILL.md)) ; cette note les rassemble et explique comment elles s'articulent. En cas d'écart, le skill l'emporte, et l'écart est à corriger ici.
 
 ## Sommaire
 
@@ -26,7 +26,7 @@ Les règles détaillées font foi dans les skills eux-mêmes ([`todo`](../todo/S
   - [5.6 Lots et fiches d'action](#56-lots-et-fiches-daction)
 - [6. Agents](#6-agents)
   - [6.1 TODO Manager](#61-todo-manager)
-  - [6.2 Developer : agent `todo-lot`](#62-developer--agent-todo-lot)
+  - [6.2 Developer : agent `todo`](#62-developer--agent-todo)
   - [6.3 Quality & Security Reviewer](#63-quality--security-reviewer)
   - [6.4 Orchestration](#64-orchestration)
     - [6.4.1 Cycle d'un lot](#641-cycle-dun-lot)
@@ -231,7 +231,7 @@ stateDiagram-v2
 
 ### 5.5 Lots
 
-Un lot `LOT-n` groupe 2 à 8 actions cohérentes (mêmes fichiers, même sujet, même compétence), réalisables d'un seul tenant par l'agent `todo-lot`. Il est listé dans le tableau « Lots » en tête du TODO :
+Un lot `LOT-n` groupe 2 à 8 actions cohérentes (mêmes fichiers, même sujet, même compétence), réalisables d'un seul tenant par l'agent `todo`. Il est listé dans le tableau « Lots » en tête du TODO :
 
 ```markdown
 | Lot | Titre | Actions | Dépend de | État |
@@ -250,7 +250,7 @@ Un lot n'a pas de fiche à lui : c'est une ligne du tableau « Lots ». Ce que l
 
 ## 6. Agents
 
-La méthode répartit le travail entre trois rôles aux responsabilités distinctes. Seul le Developer existe aujourd'hui sous forme d'agent ([`todo-lot`](../agents/todo-lot.md)) ; le TODO Manager est tenu par la session principale avec le skill [`todo`](../todo/SKILL.md) ; le Quality & Security Reviewer et le cycle du §6.4 sont une **proposition non validée** (écarts au §6.5).
+La méthode répartit le travail entre trois rôles aux responsabilités distinctes. Seul le Developer existe aujourd'hui sous forme d'agent ([`todo`](../agents/todo.md)) ; le TODO Manager est tenu par la session principale avec le skill [`todo`](../todo/SKILL.md) ; le Quality & Security Reviewer et le cycle du §6.4 sont une **proposition non validée** (écarts au §6.5).
 
 ### 6.1 TODO Manager
 
@@ -264,11 +264,11 @@ Prépare, organise et orchestre le travail, sans écrire le code :
 
 Il n'invente pas de décision métier et ne tient pas une action pour validée sur la seule parole de son exécutant.
 
-### 6.2 Developer : agent `todo-lot`
+### 6.2 Developer : agent `todo`
 
-Réalise un lot ([`agents/todo-lot.md`](../agents/todo-lot.md)) dans un contexte séparé, pour ménager les tokens de la session principale. Il lit la ligne du lot, les fiches de ses actions et seulement les documents utiles ; respecte spécification et règles ; fait les modifications du périmètre, les tests, la documentation ; signale écarts, ambiguïtés et décisions manquantes. Il ne modifie jamais la spécification en silence pour justifier son code et ne prononce pas la validation de son propre travail.
+Réalise un lot ([`agents/todo.md`](../agents/todo.md)) dans un contexte séparé, pour ménager les tokens de la session principale. Il lit la ligne du lot, les fiches de ses actions et seulement les documents utiles ; respecte spécification et règles ; fait les modifications du périmètre, les tests, la documentation ; signale écarts, ambiguïtés et décisions manquantes. Il ne modifie jamais la spécification en silence pour justifier son code et ne prononce pas la validation de son propre travail.
 
-- **Lancement** depuis la session principale : « Réalise LOT-n avec l'agent todo-lot », un lot à la fois (tous modifient le TODO). Deux lots en parallèle seulement s'ils ne touchent pas les mêmes fichiers de spécification, chacun dans son worktree.
+- **Lancement** depuis la session principale : « Réalise LOT-n avec l'agent todo », un lot à la fois (tous modifient le TODO). Deux lots en parallèle seulement s'ils ne touchent pas les mêmes fichiers de spécification, chacun dans son worktree.
 - **Lecture économe** : paramètres du `CLAUDE.md`, ligne du lot, fiche de chaque action, puis `grep` ciblés sur chaque `RG-`/`Q-`/`D-` cité, plutôt que des fichiers entiers.
 - **Pour chaque action** : vérifier les dépendances ; si elle attend une décision, ne rien trancher et préparer la question (2 à 4 choix, la proposition en premier) ; sinon faire le travail, mettre à jour spécification, fiche et ligne du TODO, lancer les vérifications du dépôt.
 - **Une action = un commit poussé**, message `<identifiant> : <ce qui a été fait>`. Push avec jusqu'à 4 essais ; branche distante avancée : `fetch` puis `merge`, jamais `--force` ; conflit : arrêt du lot.
@@ -324,7 +324,7 @@ Le TODO Manager organise et suit ; le Developer réalise et fournit les preuves 
 
 | Proposition | État actuel | À faire une fois validée |
 |-------------|-------------|--------------------------|
-| `todo-lot` passe en `[x]` quand les critères sont constatés | il peut cocher `[x]` lui-même | ne laisser que `[~]` ; `[x]` après le rapport du Reviewer |
+| `todo` passe en `[x]` quand les critères sont constatés | il peut cocher `[x]` lui-même | ne laisser que `[~]` ; `[x]` après le rapport du Reviewer |
 | Agent Quality & Security Reviewer (§6.3) | aucun | nouvel agent `agents/` ; état du lot « en validation » dans le skill `todo` |
 | TODO Manager | session principale avec le skill `todo` | rester ainsi, ou en faire un agent |
 
@@ -341,7 +341,7 @@ Le TODO Manager organise et suit ; le Developer réalise et fournit les preuves 
 | [`release`](../release/SKILL.md) | Publier une version : niveau, numéro, historique, étiquette (§8) |
 | [`deploy-production`](../deploy-production/SKILL.md) | Mettre en production par une branche dédiée ; contrôle de la version servie (§8.6.6) |
 | [`debug-frontend`](../debug-frontend/SKILL.md) | Diagnostiquer un bug d'interface avec Playwright |
-| Agent [`todo-lot`](../agents/todo-lot.md) | Developer : réaliser un lot (§6.2) |
+| Agent [`todo`](../agents/todo.md) | Developer : réaliser un lot (§6.2) |
 
 ### 7.2 Skills génériques, paramètres dans le dépôt
 
@@ -350,7 +350,7 @@ Un skill ne contient **aucune valeur propre à un dépôt**. Chaque dépôt qui 
 Valeurs habituelles :
 
 - `todo` : chemins du TODO, des actions réalisées, de la boîte de réception, des fiches d'action, de la spécification ; filtres (oui/non) ; emplacement du tableau « Lots » ;
-- `todo-lot` : branche de push, effort de raisonnement, commandes de vérification ;
+- `todo` : branche de push, effort de raisonnement, commandes de vérification ;
 - `spec-sync` : spécification de référence et sa langue, traductions, section des évolutions futures, schémas, arborescence, historique ;
 - `release` : fichier de version, historique, format de l'étiquette, branche principale, tests, chemins qui appellent une version ;
 - `code-style` : texte et types de fichiers de l'en-tête de licence, dossiers du code ;
@@ -359,7 +359,7 @@ Valeurs habituelles :
 ### 7.3 Installation et mise à jour
 
 - Un skill est un dossier contenant un `SKILL.md` ; un agent, un fichier `.md`. Installation dans `~/.claude/skills/` et `~/.claude/agents/` (tous les projets) ou `.claude/skills/` et `.claude/agents/` d'un projet (voir le [README](../README.md#installation)).
-- Un dépôt peut inclure ce dépôt comme **sous-module git** dans `.claude/skills/` (`git submodule update --init` après un clone), avec `.claude/agents/todo-lot.md` en lien vers le sous-module.
+- Un dépôt peut inclure ce dépôt comme **sous-module git** dans `.claude/skills/` (`git submodule update --init` après un clone), avec `.claude/agents/todo.md` en lien vers le sous-module.
 - **Modifier un skill** : commit et push dans ce dépôt-ci (demander à l'utilisateur avant de pousser), puis, dans chaque dépôt qui l'inclut en sous-module, commit du nouveau pointeur.
 - Une valeur propre à un dépôt découverte en modifiant un skill va dans le `CLAUDE.md` de ce dépôt, jamais dans le skill.
 - Un changement de règle commune (format d'identifiant, état, cycle) se fait dans le skill, puis dans les `CLAUDE.md` qui la rappellent, et dans cette note.

@@ -14,7 +14,7 @@ Feuille de route de <projet>, dans l'ordre de construction de la [spécification
 
 ## Lots
 
-Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (une action = un commit poussé).
+Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une action = un commit poussé).
 
 | Lot | Titre | Actions | Dépend de | État |
 |-----|-------|---------|-----------|------|

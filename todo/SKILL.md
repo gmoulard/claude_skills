@@ -1,6 +1,6 @@
 ---
 name: todo
-description: Créer et tenir la feuille de route d'un dépôt (TODO.md) selon le modèle maison — une ligne par action dans le TODO et une fiche par action (item/<identifiant>.md), actions identifiées par un horodatage TODO-<jour><mois><année>-<hh:mm>-<aléa> (anciennes : TODO-x.y), états [ ] [~] [!] [x], « Dépend de : », critères d'acceptation dans la fiche, lots LOT-n confiés au sous-agent todo-lot, actions validées déplacées dans Todo-done.md, demandes de l'utilisateur relevées dans Todo-ithem-for-todo.md. À utiliser pour créer un TODO, et dans le même changement que tout travail qui avance, bloque ou termine une action.
+description: Créer et tenir la feuille de route d'un dépôt (TODO.md) selon le modèle maison — une ligne par action dans le TODO et une fiche par action (item/<identifiant>.md), actions identifiées par un horodatage TODO-<jour><mois><année>-<hh:mm>-<aléa> (anciennes : TODO-x.y), états [ ] [~] [!] [x], « Dépend de : », critères d'acceptation dans la fiche, lots LOT-n confiés au sous-agent todo, actions validées déplacées dans Todo-done.md, demandes de l'utilisateur relevées dans Todo-ithem-for-todo.md. À utiliser pour créer un TODO, et dans le même changement que tout travail qui avance, bloque ou termine une action.
 ---
 
 # Feuille de route (TODO)
@@ -40,7 +40,7 @@ Une action tient sur **une ligne** dans le TODO, sans sous-lignes ; son détail 
 
 ## Lots
 
-Un lot (`LOT-n`) est un groupe d'actions cohérent, réalisable d'un seul tenant par le sous-agent [`todo-lot`](../agents/todo-lot.md), dans un contexte séparé. Dans un lot, les actions se listent une à une (pas de « à », qui ne se lit plus avec des horodatages). Les lots sont listés dans un tableau « Lots » en tête du TODO, après la légende ; les sections et les actions ne bougent pas.
+Un lot (`LOT-n`) est un groupe d'actions cohérent, réalisable d'un seul tenant par le sous-agent [`todo`](../agents/todo.md), dans un contexte séparé. Dans un lot, les actions se listent une à une (pas de « à », qui ne se lit plus avec des horodatages). Les lots sont listés dans un tableau « Lots » en tête du TODO, après la légende ; les sections et les actions ne bougent pas.
 
 ```markdown
 ## Lots

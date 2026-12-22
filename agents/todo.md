@@ -1,5 +1,5 @@
 ---
-name: todo-lot
+name: todo
 description: Réalise un lot du TODO (groupe d'actions cohérent LOT-n tenu par le skill todo) dans un contexte séparé, pour ménager les tokens de la session principale. Une action = un commit poussé. À lancer avec « Réalise LOT-n » (plus, si besoin, le dépôt et la branche). Ne prend aucune décision à la place de l'utilisateur : rend les questions à poser.
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---

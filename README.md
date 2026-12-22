@@ -4,7 +4,7 @@ Skills pour [Claude Code](https://claude.com/claude-code), écrits en français 
 
 ## Notes techniques
 
-- [`docs/note-technique-gestion.md`](docs/note-technique-gestion.md) : règles de gestion de la feuille de route (TODO, lots), des règles de gestion (`RG-`), des questions (`Q-`) et des décisions (`D-`), identifiants horodatés, agents (TODO Manager, Developer `todo-lot`, Quality & Security Reviewer, fiches de lots, orchestration), fonctionnement des skills (paramètres dans le `CLAUDE.md` du dépôt, sous-module, mise à jour), et gestion des versions (versionnage sémantique, build, étiquettes, releases, historique, matrice de compatibilité ; pratiques comparées de pi-appliance, NautiLink et Roadlink, écarts relevés et pratique commune proposée).
+- [`docs/note-technique-gestion.md`](docs/note-technique-gestion.md) : règles de gestion de la feuille de route (TODO, lots), des règles de gestion (`RG-`), des questions (`Q-`) et des décisions (`D-`), identifiants horodatés, agents (TODO Manager, Developer `todo`, Quality & Security Reviewer, fiches de lots, orchestration), fonctionnement des skills (paramètres dans le `CLAUDE.md` du dépôt, sous-module, mise à jour), et gestion des versions (versionnage sémantique, build, étiquettes, releases, historique, matrice de compatibilité ; pratiques comparées de pi-appliance, NautiLink et Roadlink, écarts relevés et pratique commune proposée).
 
 ## Skills
 
@@ -15,7 +15,7 @@ Skills pour [Claude Code](https://claude.com/claude-code), écrits en français 
 | [`debug-frontend`](debug-frontend/SKILL.md) | Reproduire et diagnostiquer un bug d'interface web (JS, HTML, CSS) avec Playwright et Chromium headless, en production ou sur une version locale servie en statique. |
 | [`release`](release/SKILL.md) | Publier une version : choisir le niveau (patch/minor/major) avec l'utilisateur, incrémenter le numéro, compléter l'historique, regrouper les commits, tagger et pousser. |
 | [`deploy-production`](deploy-production/SKILL.md) | Mettre en production en poussant la branche principale vers une branche de production dédiée, suivre le déploiement et le vérifier ; aussi republier une ancienne version. |
-| [`todo`](todo/SKILL.md) | Créer et tenir la feuille de route `TODO.md` selon le modèle maison (actions `TODO-<jour><mois><année>-<hh:mm>-<aléa>` (anciennes : `TODO-x.y`), états `[ ]` `[~]` `[!]` `[x]`, dépendances, critères d'acceptation, lots `LOT-n` pour l'agent `todo-lot`, `Todo-done.md`, boîte de réception) ; modèles et filtres du site dans [`todo/template/`](todo/template/). |
+| [`todo`](todo/SKILL.md) | Créer et tenir la feuille de route `TODO.md` selon le modèle maison (actions `TODO-<jour><mois><année>-<hh:mm>-<aléa>` (anciennes : `TODO-x.y`), états `[ ]` `[~]` `[!]` `[x]`, dépendances, critères d'acceptation, lots `LOT-n` pour l'agent `todo`, `Todo-done.md`, boîte de réception) ; modèles et filtres du site dans [`todo/template/`](todo/template/). |
 | [`clarify-request`](clarify-request/SKILL.md) | Demander des précisions quand une demande peut se lire de deux façons, répond peut-être à une question précédente, manque d'une valeur ou porte sur une action difficile à défaire ; ne pas demander ce que le dépôt ou la conversation disent déjà. |
 
 ## Agents
@@ -24,7 +24,7 @@ Sous-agents pour Claude Code, dans [`agents/`](agents/). Un sous-agent travaille
 
 | Agent | Description |
 |-------|-------------|
-| [`todo-lot`](agents/todo-lot.md) | Réalise un lot du TODO (`LOT-n`, groupe d'actions cohérent défini par le skill [`todo`](todo/SKILL.md)) : une action = un commit poussé ; rend les questions qui attendent une décision de l'utilisateur. Lancement : « Réalise LOT-3 avec l'agent todo-lot ». |
+| [`todo`](agents/todo.md) | Réalise un lot du TODO (`LOT-n`, groupe d'actions cohérent défini par le skill [`todo`](todo/SKILL.md)) : une action = un commit poussé ; rend les questions qui attendent une décision de l'utilisateur. Lancement : « Réalise LOT-3 avec l'agent todo ». |
 
 ## Paramètres propres au dépôt
 
@@ -77,7 +77,7 @@ New-Item -ItemType SymbolicLink -Path "$HOME\.claude\skills\release" -Target "$P
 Les agents s'installent de la même façon, fichier par fichier, dans `~/.claude/agents/` (tous les projets) ou `.claude/agents/` (un projet) :
 
 ```bash
-ln -s "$PWD/claude_skills/agents/todo-lot.md" ~/.claude/agents/todo-lot.md
+ln -s "$PWD/claude_skills/agents/todo.md" ~/.claude/agents/todo.md
 ```
 
 Les skills et agents installés apparaissent dans Claude Code au démarrage suivant de la session.
