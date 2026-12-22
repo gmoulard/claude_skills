@@ -1,5 +1,7 @@
 # Note technique — Gestion de la feuille de route, des règles, des décisions, des agents, des skills et des versions
 
+> English translation: [`note-technique-gestion_en.md`](note-technique-gestion_en.md). Cette version française fait foi.
+
 Cette note décrit la méthode commune aux dépôts qui utilisent ces skills : comment s'écrivent et vivent les règles de gestion, les questions ouvertes, les décisions et la feuille de route (TODO), comment les skills et les agents s'y branchent (TODO Manager, Developer `todo`, Quality & Security Reviewer, §6), et comment se numérotent, construisent et publient les versions (§8). Elle est générique : les chemins et valeurs propres à un dépôt sont dans la section « Paramètres des skills » de son `CLAUDE.md` (voir §7).
 
 Les règles détaillées font foi dans les skills eux-mêmes ([`todo`](../todo/SKILL.md), [`todo`](../agents/todo.md), [`spec-sync`](../spec-sync/SKILL.md), [`clarify-request`](../clarify-request/SKILL.md), [`release`](../release/SKILL.md), [`deploy-production`](../deploy-production/SKILL.md)) ; cette note les rassemble et explique comment elles s'articulent. En cas d'écart, le skill l'emporte, et l'écart est à corriger ici.

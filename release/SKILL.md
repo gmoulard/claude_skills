@@ -5,7 +5,7 @@ description: Version continue — chaque commit qui change un composant déploy�
 
 # Version continue
 
-Un seul modèle : **la version change à chaque commit qui change un composant déployé**, dans ce même commit. Il n'y a pas de « sortie de version » à part, pas de regroupement de commits : `main` est livré en continu, et la version identifie ce qui tourne ([note technique de gestion](../docs/note-technique-gestion.md), §8).
+Un seul modèle : **la version change à chaque commit qui change un composant déployé**, dans ce même commit. Il n'y a pas de « sortie de version » à part, pas de regroupement de commits : `main` est livré en continu, et la version identifie ce qui tourne ([note technique de gestion](../docs/note-technique-gestion_fr.md), §8).
 
 Les paramètres propres au dépôt (composants et fichiers de version, fichiers d'historique, tableau « Versions » du README, format d'étiquette, branche principale, commande de tests, chemins livrés) sont dans la section « Paramètres des skills » du `CLAUDE.md` du dépôt. Les lire avant de commencer ; s'il en manque un, le demander à l'utilisateur plutôt que de le deviner.
 

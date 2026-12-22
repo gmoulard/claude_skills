@@ -4,7 +4,7 @@ Skills pour [Claude Code](https://claude.com/claude-code), écrits en français 
 
 ## Notes techniques
 
-- [`docs/note-technique-gestion.md`](docs/note-technique-gestion.md) : règles de gestion de la feuille de route (TODO, lots), des règles de gestion (`RG-`), des questions (`Q-`) et des décisions (`D-`), identifiants horodatés, agents (TODO Manager, Developer `todo`, Quality & Security Reviewer, orchestration), fiche par action dans `docs/todo/item/`, fonctionnement des skills (paramètres dans le `CLAUDE.md` du dépôt, sous-module, mise à jour), et gestion des versions (versionnage sémantique, build, étiquettes, releases, historique, matrice de compatibilité ; pratiques comparées de pi-appliance, NautiLink et Roadlink, écarts relevés et pratique commune proposée).
+- [`docs/note-technique-gestion_fr.md`](docs/note-technique-gestion_fr.md) ([English](docs/note-technique-gestion_en.md)) : règles de gestion de la feuille de route (TODO, lots), des règles de gestion (`RG-`), des questions (`Q-`) et des décisions (`D-`), identifiants horodatés, agents (TODO Manager, Developer `todo`, Quality & Security Reviewer, orchestration), fiche par action dans `docs/todo/item/`, fonctionnement des skills (paramètres dans le `CLAUDE.md` du dépôt, sous-module, mise à jour), et gestion des versions (versionnage sémantique, build, étiquettes, releases, historique, matrice de compatibilité ; pratiques comparées de pi-appliance, NautiLink et Roadlink, écarts relevés et pratique commune proposée).
 
 ## Skills
 
