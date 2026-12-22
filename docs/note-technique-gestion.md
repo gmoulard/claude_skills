@@ -182,7 +182,7 @@ Règles complètes : skill [`todo`](../todo/SKILL.md) ; modèles dans [`todo/tem
 
 - `TODO.md` : légende, tableau « Lots », puis une section numérotée par étape, dans l'ordre de construction de la spécification ; `## 0. Ménage du dépôt` et `## 1. Décisions` toujours présentes.
 - `item/<identifiant>.md` : une fiche par action (§5.2), gardée après réalisation ; `h` à la place de `:` dans le nom (`item/TODO-6may26-22h12-583.md`), le `:` étant interdit sous Windows.
-- `Todo-done.md` : mêmes sections, actions réalisées et validées, une ligne chacune, lien vers la fiche.
+- `Todo-done.md` : mêmes sections, actions réalisées et validées (`[x]`) et actions à valider par une personne (`[?]`), une ligne chacune, lien vers la fiche.
 - `Todo-ithem-for-todo.md` : boîte de réception ; vide en fin de travail.
 - `todo-filter.js` et `todo-filter.css` : filtres par état, seulement si le TODO est publié sur un site.
 
@@ -207,16 +207,20 @@ stateDiagram-v2
   [*] --> AFaire: demande relevée
   AFaire --> Bloque: décision ou dépendance attendue
   Bloque --> AFaire: décision tracée (D-)
-  AFaire --> Fait: travail fait, spec à jour
-  Fait --> Valide: chaque critère constaté
-  Valide --> [*]: déplacée dans Todo-done.md
+  AFaire --> EnCours: travail commencé
+  EnCours --> AValider: vérifications automatisables passées
+  AValider --> EnCours: défaut constaté par la personne (ligne retour dans le TODO)
+  AValider --> Valide: chaque critère constaté
+  Valide --> [*]: [x] dans Todo-done.md
   AFaire: [ ] à faire
   Bloque: [!] bloqué — « Bloqué par : … »
-  Fait: [~] fait, pas validé — la fiche dit ce qui reste
+  EnCours: [~] en cours — la fiche dit ce qui reste
+  AValider: [?] à valider par une personne — tests passés, constat humain attendu
   Valide: [x] réalisé et validé
 ```
 
-- Ne jamais cocher `[x]` sans avoir constaté chaque critère : laisser `[~]` et dire ce qui manque.
+- Ne jamais cocher `[x]` sans avoir constaté chaque critère : laisser `[~]` (ou `[?]` si seul un constat humain manque) et dire ce qui manque.
+- `[?]` : toutes les vérifications automatisables (tests, analyse, vérifications de documents) sont passées ; ce qui reste est un constat humain (essai sur un vrai appareil, relecture, accord), décrit dans la section « Validation humaine attendue » de la fiche. On n'écrit `[?]` qu'après avoir lancé ces vérifications. Une action `[?]` est **déplacée dans `Todo-done.md`**, à la même section : le TODO ne garde que `[ ]`, `[~]` et `[!]`. Quand la personne a constaté, `[x]` à sa place ; si elle trouve un défaut, la ligne retourne dans le TODO en `[~]`.
 - Une action dont un sous-point de la fiche reste ouvert reste dans le TODO.
 - Une section entièrement réalisée reste dans le TODO avec « Tout est réalisé : voir Actions réalisées ».
 - Une décision de l'utilisateur notée dans la fiche porte sa date (« Tranché le AAAA-MM-JJ : … ») et se reporte dans la spécification.
@@ -225,8 +229,8 @@ stateDiagram-v2
 
 1. **Avant de travailler** : lire `Todo-ithem-for-todo.md`. Chaque demande devient une action horodatée, ligne et fiche (ou complète la fiche d'une action existante), ou une question `Q-` si c'est une décision à prendre ; puis elle est retirée du fichier.
 2. **Pendant** : lire la spécification du comportement touché ([`spec-sync`](../spec-sync/SKILL.md)).
-3. **Fonction réalisée** : la dire dans la spécification, passer l'action en `[~]`, compléter le compte rendu de la fiche.
-4. **Critères constatés** : `[x]`, déplacer la ligne dans `Todo-done.md` à la même section ; la fiche reste.
+3. **Fonction réalisée** : la dire dans la spécification, passer l'action en `[~]`, compléter le compte rendu de la fiche ; quand les vérifications automatisables sont passées et qu'il ne reste qu'un constat humain, passer en `[?]`, remplir « Validation humaine attendue » et déplacer la ligne dans `Todo-done.md`.
+4. **Critères constatés** : `[x]` ; la ligne est dans `Todo-done.md` à la même section (déplacée depuis le TODO, ou déjà là en `[?]`) ; la fiche reste.
 5. **Commit** : le TODO change dans le même commit que le travail.
 
 ### 5.5 Lots
@@ -241,7 +245,7 @@ Un lot `LOT-n` groupe 2 à 8 actions cohérentes (mêmes fichiers, même sujet, 
 
 - Une action appartient à un seul lot ; un lot ne dépend que de lots précédents.
 - Les actions se listent une à une (pas de plage « à »).
-- État du lot : `[ ]` rien commencé, `[~]` en cours, `[!]` tout ce qui reste attend l'utilisateur, `[x]` toutes ses actions `[x]`.
+- État du lot : `[ ]` rien commencé, `[~]` en cours, `[?]` tout ce qui reste attend une validation humaine, `[!]` tout ce qui reste attend l'utilisateur, `[x]` toutes ses actions `[x]`.
 - Une nouvelle action rejoint le lot ouvert du même sujet, ou crée un lot.
 
 ### 5.6 Lots et fiches d'action
@@ -325,7 +329,7 @@ Le TODO Manager organise et suit ; le Developer réalise et fournit les preuves 
 | Proposition | État actuel | À faire une fois validée |
 |-------------|-------------|--------------------------|
 | `todo` passe en `[x]` quand les critères sont constatés | il peut cocher `[x]` lui-même | ne laisser que `[~]` ; `[x]` après le rapport du Reviewer |
-| Agent Quality & Security Reviewer (§6.3) | aucun | nouvel agent `agents/` ; état du lot « en validation » dans le skill `todo` |
+| Agent Quality & Security Reviewer (§6.3) | aucun | nouvel agent `agents/` ; son rapport s'écrit dans la fiche d'une action `[?]` (l'état « en validation » existe : `[?]`, §5.3) |
 | TODO Manager | session principale avec le skill `todo` | rester ainsi, ou en faire un agent |
 
 ## 7. Skills
@@ -537,8 +541,8 @@ comm -23 /tmp/cites /tmp/definis
 # actions du TODO en double (doit être vide)
 grep -ohE '\*\*\[?TODO-([0-9]+\.[0-9]+|[0-9]{1,2}[a-z]{3}[0-9]{2}-[0-9]{2}:[0-9]{2}-[0-9]{1,3})' docs/todo/TODO.md docs/todo/Todo-done.md | sort | uniq -d
 
-# chaque action ouverte a sa fiche avec ses critères (doit être vide)
-for id in $(grep -oE '^\s*- \[[ ~!]\] \*\*\[?TODO-[^]*]+' docs/todo/TODO.md | grep -oE 'TODO-.*'); do
+# chaque action ouverte (TODO) ou à valider (`[?]` de Todo-done.md) a sa fiche avec ses critères (doit être vide)
+for id in $(cat docs/todo/TODO.md | grep -oE '^\s*- \[[ ~!]\] \*\*\[?TODO-[^]*]+' | grep -oE 'TODO-.*') $(grep -oE '^\s*- \[\?\] \*\*\[?TODO-[^]*]+' docs/todo/Todo-done.md | grep -oE 'TODO-.*'); do
   grep -q "Critères d'acceptation" "docs/todo/item/$(echo "$id" | tr : h).md" 2>/dev/null || echo "$id"
 done
 ```

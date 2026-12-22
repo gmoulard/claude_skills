@@ -20,6 +20,10 @@ Modèle de fiche d'action : copier dans `item/<identifiant, h à la place de :>.
 
 - <ce qui doit être constaté pour cocher `[x]`>
 
+## Validation humaine attendue
+
+<Seulement pour une action `[?]` : ce qu'une personne doit constater (essai sur un vrai appareil, relecture, accord), sur quel appareil, par qui ; les vérifications automatisables déjà passées (commandes, résultat). Vide sinon.>
+
 ## Sous-points
 
 - [ ] <sous-point>

@@ -31,7 +31,7 @@ Une action tient sur **une ligne** dans `TODO.md` ; son détail est dans **sa fi
 - **Nom de la fiche** : l'identifiant, avec `h` à la place de `:` (interdit dans un nom de fichier sous Windows) : `item/TODO-6may26-22h12-583.md` ; ancienne action : `item/TODO-4.88.md`.
 - **Ligne du TODO** : état, identifiant en lien vers la fiche, intitulé court, section de la spécification, « Dépend de : » (`aucune` s'il n'y a rien), et pour `[!]` « Bloqué par : » quoi. Rien d'autre : pas de sous-lignes.
 - **Fiche** ([modèle](template/item.md)) : intitulé, références (`RG-`, `Q-`, `D-`, sections de la spécification, citées par lien, jamais recopiées), objectif, périmètre (inclus, exclu), fichiers concernés s'ils sont connus, **critères d'acceptation** vérifiables, sous-points `[ ]`/`[x]`, tests attendus, décisions de l'utilisateur datées, compte rendu de réalisation et de validation. L'état n'est que dans la ligne du TODO, pour n'être écrit qu'à un endroit.
-- **États** : `[ ]` à faire ; `[~]` fait mais pas encore validé (la fiche dit ce qui reste à vérifier) ; `[!]` bloqué (dire « Bloqué par : » quoi) ; `[x]` réalisé et validé.
+- **États** : `[ ]` à faire ; `[~]` en cours : travail fait en partie, ou fait mais une vérification automatisable n'est pas encore passée (la fiche dit ce qui reste) ; `[?]` à valider par une personne : tout ce qui est automatisable est passé (tests, analyse, vérifications de documents), il ne reste qu'un constat humain, décrit dans la section « Validation humaine attendue » de la fiche ; une action `[?]` **vit dans `Todo-done.md`**, pas dans le TODO ; `[!]` bloqué (dire « Bloqué par : » quoi) ; `[x]` réalisé et validé.
 - **Une action ouverte** a toujours sa fiche, avec des critères d'acceptation vérifiables.
 - **Une action abandonnée** : barrée (`~~…~~`), cochée `[x]`, avec la date et la raison (« Retiré le AAAA-MM-JJ : … ») ; sa fiche est gardée.
 - Une décision de l'utilisateur se note dans la fiche avec sa date (« Tranché le AAAA-MM-JJ : … ») et se reporte dans la spécification.
@@ -53,7 +53,7 @@ Un lot (`LOT-n`) est un groupe d'actions cohérent, réalisable d'un seul tenant
 - **Cohérent** : mêmes fichiers, même sujet, même compétence (décisions, étude, serveur, écran…). Une action appartient à un seul lot.
 - **Taille** : 2 à 8 actions. Au-delà, couper : un contexte qui grossit coûte plus de tokens qu'un nouveau lot.
 - **Ordre** : un lot ne dépend que de lots précédents ; « Dépend de » liste les lots, pas les actions.
-- **État** du lot : `[ ]` aucune action commencée ; `[~]` en cours ; `[!]` tout ce qui reste attend l'utilisateur ; `[x]` toutes ses actions `[x]`.
+- **État** du lot : `[ ]` aucune action commencée ; `[~]` en cours ; `[?]` toutes les actions restantes attendent une validation humaine (`[?]` ou `[x]`) ; `[!]` tout ce qui reste attend l'utilisateur ; `[x]` toutes ses actions `[x]`.
 - **Lot de décisions** : le sous-agent ne tranche rien, il rend les questions ; la session principale les pose à l'utilisateur puis trace les décisions.
 - **Lancer** : un lot à la fois, de préférence, car tous modifient le TODO. Deux lots en parallèle seulement s'ils ne touchent pas les mêmes fichiers de spécification, chacun dans son propre worktree.
 - Nouvelle action : l'ajouter au lot ouvert du même sujet, ou créer un lot.
@@ -61,10 +61,10 @@ Un lot (`LOT-n`) est un groupe d'actions cohérent, réalisable d'un seul tenant
 ## Faire avancer
 
 1. Avant de travailler : lire `Todo-ithem-for-todo.md`. Chaque demande devient une action horodatée, ligne dans la bonne section et fiche dans `item/` (ou complète la fiche d'une action existante), puis est retirée de ce fichier.
-2. Fonction réalisée : la dire dans la spécification, passer l'action en `[~]` ; la fiche dit ce qui est fait et ce qui reste à vérifier.
-3. Critères d'acceptation remplis (vérifiés, pas supposés) : cocher `[x]`, déplacer la ligne dans `Todo-done.md` à la même section (le lien vers la fiche reste), compléter le compte rendu de la fiche. Une action dont un sous-point de la fiche reste ouvert reste dans le TODO.
+2. Fonction réalisée : la dire dans la spécification, passer l'action en `[~]` ; la fiche dit ce qui est fait et ce qui reste à vérifier. Quand toutes les vérifications automatisables sont passées et qu'il ne reste qu'un constat humain : passer l'action en `[?]`, **déplacer sa ligne dans `Todo-done.md`** à la même section (le TODO ne garde que `[ ]`, `[~]` et `[!]`) et remplir « Validation humaine attendue » dans la fiche (quoi constater, sur quel appareil, par qui). Quand la personne a constaté : `[x]` à sa place dans `Todo-done.md`. Si elle trouve un défaut : la ligne revient dans le TODO en `[~]`, à la même section.
+3. Critères d'acceptation remplis (vérifiés, pas supposés ; ceux qui demandent un humain, constatés par lui) : cocher `[x]`, déplacer la ligne dans `Todo-done.md` à la même section (le lien vers la fiche reste), compléter le compte rendu de la fiche. Une action dont un sous-point de la fiche reste ouvert reste dans le TODO.
 4. Section entièrement réalisée : la garder dans le TODO avec « Tout est réalisé : voir [Actions réalisées](Todo-done.md). »
-5. Ne jamais cocher `[x]` une action dont un critère n'a pas été constaté : laisser `[~]` et dire ce qui manque.
+5. Ne jamais cocher `[x]` une action dont un critère n'a pas été constaté : laisser `[~]` (ou `[?]` si seul un constat humain manque) et dire ce qui manque. Ne passer en `[?]` qu'après avoir lancé les vérifications automatisables : `[?]` ne veut pas dire « pas essayé ».
 
 ## Migrer un TODO existant
 
@@ -73,9 +73,9 @@ Pour un TODO dont les actions portent leurs critères et sous-points en sous-lig
 ## Vérifier
 
 - Identifiants en double : `grep -ohE '\*\*\[?TODO-([0-9]+\.[0-9]+|[0-9]{1,2}[a-z]{3}[0-9]{2}-[0-9]{2}:[0-9]{2}-[0-9]{1,3})' <TODO> <done> | sort | uniq -d` (doit être vide).
-- Chaque action ouverte a sa fiche et ses critères (doit être vide) :
+- Chaque action ouverte, ou à valider (`[?]` de `<done>`), a sa fiche et ses critères (doit être vide) :
   ```bash
-  for id in $(grep -oE '^\s*- \[[ ~!]\] \*\*\[?TODO-[^]*]+' <TODO> | grep -oE 'TODO-.*'); do
+  for id in $(grep -oE '^\s*- \[[ ~!]\] \*\*\[?TODO-[^]*]+' <TODO> | grep -oE 'TODO-.*') $(grep -oE '^\s*- \[\?\] \*\*\[?TODO-[^]*]+' <done> | grep -oE 'TODO-.*'); do
     f="<répertoire du TODO>/item/$(echo "$id" | tr : h).md"
     grep -q "Critères d'acceptation" "$f" 2>/dev/null || echo "$id : fiche ou critères absents"
   done

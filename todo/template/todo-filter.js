@@ -5,21 +5,23 @@
 // it under the terms of the GNU Affero General Public License as published
 // by the Free Software Foundation, version 3.
 
-// Filtres de la feuille de route (TODO.md). Quatre états :
+// Filtres de la feuille de route (TODO.md). Cinq états :
 // « [ ] » et « [x] » deviennent des cases à cocher (Markdown de GitHub),
-// « [~] » (en cours ou à vérifier) et « [!] » (bloqué) restent du texte au
+// « [~] » (en cours), « [?] » (à valider par une personne) et « [!] » (bloqué) restent du texte au
 // début de la ligne : ils sont remplacés ici par une pastille.
 (() => {
   const filters = {
     done: document.getElementById("todo-show-completed"),
     progress: document.getElementById("todo-show-progress"),
+    review: document.getElementById("todo-show-review"),
     todo: document.getElementById("todo-show-pending"),
     blocked: document.getElementById("todo-show-blocked"),
   };
-  if (!filters.done || !filters.todo) return;
+  if (!Object.values(filters).some(Boolean)) return;
 
   const markers = {
-    "[~]": { state: "progress", label: "En cours ou à vérifier", symbol: "~" },
+    "[~]": { state: "progress", label: "En cours", symbol: "~" },
+    "[?]": { state: "review", label: "À valider par une personne", symbol: "?" },
     "[!]": { state: "blocked", label: "Bloquée", symbol: "!" },
   };
 
@@ -54,7 +56,7 @@
     .filter(Boolean);
 
   // Nombre d'actions (TODO-x.y ou TODO-<horodatage>) par état, affiché dans chaque filtre.
-  const counts = { done: 0, progress: 0, todo: 0, blocked: 0 };
+  const counts = { done: 0, progress: 0, review: 0, todo: 0, blocked: 0 };
   for (const { item, state } of items) {
     const strong = item.querySelector(":scope > strong");
     if (strong && /^TODO-(\d+\.\d+|\d{1,2}[a-z]{3}\d{2}-\d{2}:\d{2}-\d{1,3})$/.test(strong.textContent.trim())) counts[state] += 1;
