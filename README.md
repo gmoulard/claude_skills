@@ -25,7 +25,8 @@ Sous-agents pour Claude Code, dans [`agents/`](agents/). Un sous-agent travaille
 | Agent | Description |
 |-------|-------------|
 | [`todo`](agents/todo.md) | Orchestre les lots du TODO (`LOT-n`, groupe d'actions cohérent défini par le skill [`todo`](todo/SKILL.md)) : une action = un commit poussé ; rend les questions qui attendent une décision de l'utilisateur. Lancement : « Réalise LOT-3 avec l'agent todo » (un lot) ou « Réalise le TODO avec l'agent todo » (tous les lots réalisables, à la suite). |
-| [`developpeur`](agents/developpeur.md) | Réalise **une** action du TODO (travail, spécification, fiche, vérifications, un commit, un push) ; lancé par l'agent `todo`, une action à la fois. |
+| [`developpeur`](agents/developpeur.md) | Réalise **une** action du TODO (travail, validation par `testAndDoc`, vérifications, un commit, un push) ; lancé par l'agent `todo`, une action à la fois. |
+| [`testAndDoc`](agents/testAndDoc.md) | Valide le travail du `developpeur` : relit le changement, met en place les tests, valide la sécurité, met à jour la documentation ; ne committe pas, rend un rapport. |
 
 ## Paramètres propres au dépôt
 
@@ -80,6 +81,7 @@ Les agents s'installent de la même façon, fichier par fichier, dans `~/.claude
 ```bash
 ln -s "$PWD/claude_skills/agents/todo.md" ~/.claude/agents/todo.md
 ln -s "$PWD/claude_skills/agents/developpeur.md" ~/.claude/agents/developpeur.md
+ln -s "$PWD/claude_skills/agents/testAndDoc.md" ~/.claude/agents/testAndDoc.md
 ```
 
 Les skills et agents installés apparaissent dans Claude Code au démarrage suivant de la session.

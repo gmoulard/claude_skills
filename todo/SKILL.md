@@ -56,7 +56,7 @@ Un lot (`LOT-n`) est un groupe d'actions cohérent, réalisable d'un seul tenant
 - **Ordre** : un lot ne dépend que de lots précédents ; « Dépend de » liste les lots, pas les actions.
 - **État** du lot : `[ ]` aucune action commencée ; `[~]` en cours ; `[?]` toutes les actions restantes attendent une validation humaine (`[?]` ou `[x]`) ; `[!]` tout ce qui reste attend l'utilisateur ; `[x]` toutes ses actions `[x]`.
 - **Lot de décisions** : le sous-agent ne tranche rien, il rend les questions ; la session principale les pose à l'utilisateur puis trace les décisions.
-- **Agents** : l'agent `todo` ne développe pas, il orchestre : il lance un agent `developpeur` par action (une action = un commit poussé, un seul à la fois) et tient le tableau « Lots ».
+- **Agents** : l'agent `todo` ne développe pas, il orchestre : il lance un agent `developpeur` par action (une action = un commit poussé, un seul à la fois) ; chaque `developpeur` fait valider son travail par l'agent `testAndDoc` (tests, sécurité, documentation) avant de committer et tient le tableau « Lots ».
 - **Lancer** : « Réalise LOT-n avec l'agent todo » pour un lot ; « Réalise le TODO avec l'agent todo » (ou sans lot) pour enchaîner tous les lots réalisables jusqu'à ce qu'il n'y en ait plus ; un lot à la fois, de préférence, car tous modifient le TODO. Deux lots en parallèle seulement s'ils ne touchent pas les mêmes fichiers de spécification, chacun dans son propre worktree.
 - Nouvelle action : l'ajouter au lot ouvert du même sujet, ou créer un lot.
 
