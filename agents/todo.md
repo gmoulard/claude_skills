@@ -44,6 +44,19 @@ Quand plus aucun lot n'est réalisable (ou à la fin du lot demandé), et **seul
 4. **Sinon, lancer** le workflow à la main sur la branche poussée : `gh api -X POST repos/{owner}/{repo}/actions/workflows/<fichier>/dispatches -f ref=<branche>` (seul `gh api` REST fonctionne). Une génération à la fois par application ; ne pas attendre la fin : relever l'exécution (`.../runs?branch=<branche>&per_page=1`) et rendre son identifiant et son état (`queued`, `in_progress`, `success`, `failure`). Un échec déjà terminé : lire la fin du journal du job et le rapporter ; ne pas corriger sans nouvelle action.
 5. **Jamais** de soumission aux stores (App Store, Google Play), de déploiement en production, de construction d'image de carte SD ni de publication de version sans demande expresse de l'utilisateur ; ces workflows sont exclus même s'ils ont un lancement manuel. Générer l'application ne change aucune version : le numéro a déjà été changé par le commit qui a touché le composant.
 
+## Nettoyage des branches (tout à la fin)
+
+Après la génération, supprimer les branches distantes qui ne sont plus nécessaires. Une branche est **supprimable** seulement si toutes ces conditions sont vraies :
+
+1. Elle est **entièrement fusionnée** dans la branche principale : `git fetch origin && git merge-base --is-ancestor origin/<branche> origin/<principale>` réussit (aucun commit à perdre). Une branche non fusionnée n'est jamais supprimée : la lister dans le compte rendu avec le nombre de commits en avance.
+2. Aucune **pull request ouverte** ne la porte : `gh api "repos/{owner}/{repo}/pulls?state=open&head={owner}:<branche>"` renvoie une liste vide.
+3. Ce n'est **ni** la branche principale, ni la branche par défaut, ni `master`, ni une branche `production-*`, ni une branche protégée (`gh api repos/{owner}/{repo}/branches/<branche>` : `protected` à `false`), ni une branche citée comme à garder dans le `CLAUDE.md` du dépôt, ni **la branche de la session en cours** ni celle sur laquelle tu pousses.
+4. Elle a été créée par un agent ou une session (préfixe `claude/` ou branche de travail de la session) : toute autre branche (celle d'une personne) est seulement listée, jamais supprimée.
+
+Suppression : `gh api -X DELETE repos/{owner}/{repo}/git/refs/heads/<branche>`, une à la fois, après avoir noté son dernier commit (`git rev-parse --short origin/<branche>`) dans le compte rendu pour pouvoir la recréer. Jamais de suppression de tag. Branches locales fusionnées : `git branch --merged <principale>` puis `git branch -d` (jamais `-D`). Suppression refusée par le serveur : le noter et continuer.
+
+Compte rendu : `Branches : supprimées <nom (dernier commit)> … | gardées (non fusionnées) <nom +n commits> … | gardées (protégées, PR ou autre) <nom> …`.
+
 ## Sans indication de lot
 
 1. Lire le tableau « Lots » du TODO. Un lot est **réalisable** s'il n'est pas `[x]` et si au moins une de ses actions ouvertes (`[ ]` ou `[~]`) a toutes ses dépendances `[x]` et n'attend pas une décision de l'utilisateur (`[!]`).
@@ -51,7 +64,7 @@ Quand plus aucun lot n'est réalisable (ou à la fin du lot demandé), et **seul
 3. S'arrêter seulement quand aucun lot n'est réalisable : tous `[x]`, `[?]` (en attente d'un constat humain) ou `[!]` (en attente de l'utilisateur). Ne jamais s'arrêter parce qu'un lot attend une question : la noter, passer au suivant.
 4. Un lot dont une action échoue (vérifications en échec après deux tentatives de correction, conflit de merge) est abandonné et noté ; ne pas le reprendre dans la même exécution, passer au suivant.
 5. Les questions de tous les lots sont regroupées dans un seul compte rendu final.
-6. Une fois aucun lot réalisable, faire la « Génération des applications » ci-dessus ; son résultat est une ligne de plus du compte rendu : `Génération : <application> <workflow> <état> (<exécution>) | non nécessaire | paramètre absent`.
+6. Une fois aucun lot réalisable, faire la « Génération des applications » ci-dessus, puis le « Nettoyage des branches » ; son résultat est une ligne de plus du compte rendu : `Génération : <application> <workflow> <état> (<exécution>) | non nécessaire | paramètre absent`.
 
 ## Compte rendu (15 lignes au plus par lot ; en mode tous les lots, une ligne par lot terminé puis les questions regroupées)
 
