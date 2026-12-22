@@ -185,7 +185,7 @@ Full rules: [`todo`](../todo/SKILL.md) skill; templates in [`todo/template/`](..
 
 - `TODO.md`: legend, "Lots" (batches) table, then one numbered section per stage, in the build order of the specification; `## 0. Ménage du dépôt` (repository cleanup) and `## 1. Décisions` are always present.
 - `item/<identifier>.md`: one card per action (§5.2), kept after completion; `h` in place of `:` in the name (`item/TODO-6may26-22h12-583.md`), `:` being forbidden on Windows.
-- `Todo-done.md`: same sections, actions done and validated (`[x]`), one line each, link to the card.
+- `Todo-done.md`: same sections, actions done and validated (`[x]`), one line each, link to the card; at the top, the "Lots réalisés" (completed batches) table (§5.5).
 - `Todo-a-valider.md`: same sections, `[?]` actions that are done and where only a human check remains, one line each, link to the card.
 - `Todo-ithem-for-todo.md`: inbox; empty at the end of the work.
 - `todo-filter.js` and `todo-filter.css`: filters by state, only if the TODO is published on a site.
@@ -234,7 +234,7 @@ stateDiagram-v2
 1. **Before working**: read `Todo-ithem-for-todo.md`. Each request becomes a timestamped action, line and card (or completes the card of an existing action), or a `Q-` question if it is a decision to make; then it is removed from the file.
 2. **During**: read the specification of the affected behaviour ([`spec-sync`](../spec-sync/SKILL.md)).
 3. **Feature done**: say so in the specification, move the action to `[~]`, complete the card's report; when the automatable checks have passed and only a human check remains, move to `[?]`, fill in "Validation humaine attendue" and move the line to `Todo-a-valider.md`.
-4. **Criteria observed**: `[x]`; the line is moved to `Todo-done.md` in the same section (from the TODO, or from `Todo-a-valider.md` for a `[?]` action); the card stays.
+4. **Criteria observed**: `[x]`; the line is moved to `Todo-done.md` in the same section (from the TODO, or from `Todo-a-valider.md` for a `[?]` action); the card stays. If it was the last action of its batch, the `todo` agent moves the batch too (§5.5).
 5. **Commit**: the TODO changes in the same commit as the work.
 
 ### 5.5 Batches
@@ -250,6 +250,7 @@ A `LOT-n` batch groups 2 to 8 coherent actions (same files, same subject, same s
 - An action belongs to a single batch; a batch depends only on earlier batches.
 - Actions are listed one by one (no "to" ranges).
 - Batch state: `[ ]` nothing started, `[~]` in progress, `[?]` everything left waits for a human validation, `[!]` everything left waits for the user, `[x]` all its actions are `[x]`.
+- **Completed batch**: when all its actions are `[x]`, its line leaves the "Lots" table of the TODO and moves to the "Lots réalisés" table at the top of `Todo-done.md` (same columns, without "État"), in the `todo` agent's last commit (it is the one that maintains this table, not the `developpeur`). A `LOT-n` identifier is never reused; a batch absent from the "Lots" table is done, and a dependency on it is satisfied. A `[?]` batch stays in the TODO while a human check is missing, just as its actions stay in `Todo-a-valider.md`.
 - A new action joins the open batch of the same subject, or creates a batch.
 
 ### 5.6 Batches and action cards

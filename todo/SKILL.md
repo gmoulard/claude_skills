@@ -12,7 +12,7 @@ Les chemins (TODO, actions réalisées, boîte de réception, fiches d'action, s
 Copier les fichiers de [`template/`](template/) dans le répertoire du TODO (par défaut `docs/todo/`) et remplir les `<…>` ; les liens vers la spécification et les autres documents partent de ce répertoire (`../02-regles-metier.md`, par exemple) :
 
 - `TODO.md` : légende, puis une section numérotée par étape, dans l'ordre de construction de la spécification ; `## 0. Ménage du dépôt` et `## 1. Décisions` toujours présentes ;
-- `Todo-done.md` : mêmes sections, actions réalisées et validées (`[x]`) ;
+- `Todo-done.md` : mêmes sections, actions réalisées et validées (`[x]`) ; en tête, le tableau « Lots réalisés » (lots dont toutes les actions sont `[x]`, retirés du tableau « Lots » du TODO) ;
 - `Todo-a-valider.md` : mêmes sections, actions `[?]` faites, dont seul un constat humain reste ;
 - `Todo-ithem-for-todo.md` : vide ; l'utilisateur y note ses demandes en vrac ;
 - `item/` : une fiche par action, sur le modèle [`template/item.md`](template/item.md) (le modèle lui-même ne se copie pas) ;
@@ -55,6 +55,7 @@ Un lot (`LOT-n`) est un groupe d'actions cohérent, réalisable d'un seul tenant
 - **Taille** : 2 à 8 actions. Au-delà, couper : un contexte qui grossit coûte plus de tokens qu'un nouveau lot.
 - **Ordre** : un lot ne dépend que de lots précédents ; « Dépend de » liste les lots, pas les actions.
 - **État** du lot : `[ ]` aucune action commencée ; `[~]` en cours ; `[?]` toutes les actions restantes attendent une validation humaine (`[?]` ou `[x]`) ; `[!]` tout ce qui reste attend l'utilisateur ; `[x]` toutes ses actions `[x]`.
+- **Lot terminé** : quand toutes les actions d'un lot sont `[x]`, sa ligne est retirée du tableau « Lots » du TODO et ajoutée au tableau « Lots réalisés » en tête de `Todo-done.md` (mêmes colonnes sans « État »), dans le dernier commit de l'agent `todo` (c'est lui qui tient ce tableau, pas le `developpeur`). L'identifiant `LOT-n` n'est jamais réutilisé ; un lot absent du tableau « Lots » est réalisé, et une dépendance vers lui est satisfaite. Un lot `[?]` reste dans le TODO tant qu'un constat humain manque.
 - **Lot de décisions** : le sous-agent ne tranche rien, il rend les questions ; la session principale les pose à l'utilisateur puis trace les décisions.
 - **Agents** : l'agent `todo` ne développe pas, il orchestre : il lance un agent `developpeur` par action (une action = un commit poussé, un seul à la fois) ; chaque `developpeur` fait valider son travail par l'agent `testAndDoc` (tests, sécurité, documentation) avant de committer et tient le tableau « Lots ».
 - **Génération** : à la fin du TODO, l'agent `todo` fait générer les applications web et mobile dont le composant a changé, par les workflows listés au paramètre « Génération des applications » du `CLAUDE.md` (jamais de soumission aux stores ni de déploiement).
@@ -84,5 +85,5 @@ Pour un TODO dont les actions portent leurs critères et sous-points en sous-lig
   done
   ```
 - Chaque fiche de `item/` correspond à une action du TODO, de `Todo-a-valider.md` ou de `Todo-done.md`.
-- Chaque action ouverte est dans exactement un lot.
+- Chaque action ouverte est dans exactement un lot du tableau « Lots » ; chaque lot du tableau « Lots » a au moins une action ouverte ou à valider ; un lot de « Lots réalisés » n'a que des actions de `Todo-done.md`.
 - `Todo-ithem-for-todo.md` est vide en fin de travail.

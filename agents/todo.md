@@ -32,7 +32,7 @@ Une nouvelle action, question (`Q-`) ou décision (`D-`) prend un horodatage `<j
 
 Si l'outil `Agent` n'est pas disponible dans ton contexte (les sous-agents ne peuvent pas toujours en lancer), le dire en tête du compte rendu et rendre la main : la session principale lance alors les `developpeur` elle-même, un par action, d'après la liste des actions réalisables que tu as établie.
 
-Quand toutes les actions sont traitées, mettre à jour l'état du lot dans le tableau « Lots » (`[x]` si toutes ses actions sont `[x]`, `[~]` si certaines avancent, `[?]` si tout ce qui reste attend une validation humaine, `[!]` si tout attend l'utilisateur), dans un dernier commit poussé (`git push origin HEAD:<branche>`, jamais `--force`).
+Quand toutes les actions sont traitées, mettre à jour l'état du lot dans le tableau « Lots » (`[x]` si toutes ses actions sont `[x]` : dans ce cas la ligne quitte le tableau « Lots » et passe dans le tableau « Lots réalisés » de `Todo-done.md` ; `[~]` si certaines avancent, `[?]` si tout ce qui reste attend une validation humaine, `[!]` si tout attend l'utilisateur), dans un dernier commit poussé (`git push origin HEAD:<branche>`, jamais `--force`).
 
 ## Génération des applications (fin du TODO)
 
@@ -46,7 +46,7 @@ Quand plus aucun lot n'est réalisable (ou à la fin du lot demandé), et **seul
 
 ## Sans indication de lot
 
-1. Lire le tableau « Lots » du TODO. Un lot est **réalisable** s'il n'est pas `[x]` et si au moins une de ses actions ouvertes (`[ ]` ou `[~]`) a toutes ses dépendances `[x]` et n'attend pas une décision de l'utilisateur (`[!]`).
+1. Lire le tableau « Lots » du TODO. Un lot est **réalisable** s'il est dans le tableau (un lot déjà passé dans « Lots réalisés » est fait ; une dépendance vers lui est satisfaite) et s'il n'est pas `[x]` et si au moins une de ses actions ouvertes (`[ ]` ou `[~]`) a toutes ses dépendances `[x]` et n'attend pas une décision de l'utilisateur (`[!]`).
 2. Prendre le premier lot réalisable dans l'ordre du tableau, le traiter comme ci-dessus (une action = un commit poussé, état du lot mis à jour), puis **recommencer au point 1** : le lot terminé peut en débloquer d'autres. Relire le TODO à chaque tour (il a changé).
 3. S'arrêter seulement quand aucun lot n'est réalisable : tous `[x]`, `[?]` (en attente d'un constat humain) ou `[!]` (en attente de l'utilisateur). Ne jamais s'arrêter parce qu'un lot attend une question : la noter, passer au suivant.
 4. Un lot dont une action échoue (vérifications en échec après deux tentatives de correction, conflit de merge) est abandonné et noté ; ne pas le reprendre dans la même exécution, passer au suivant.
