@@ -79,6 +79,7 @@ Les agents s'installent de la même façon, fichier par fichier, dans `~/.claude
 
 ```bash
 ln -s "$PWD/claude_skills/agents/todo.md" ~/.claude/agents/todo.md
+ln -s "$PWD/claude_skills/agents/developpeur.md" ~/.claude/agents/developpeur.md
 ```
 
 Les skills et agents installés apparaissent dans Claude Code au démarrage suivant de la session.
