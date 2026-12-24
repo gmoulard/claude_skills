@@ -185,7 +185,7 @@ Règles complètes : skill [`todo`](../todo/SKILL.md) ; modèles dans [`todo/tem
 
 - `TODO.md` : légende, tableau « Lots », puis une section numérotée par étape, dans l'ordre de construction de la spécification ; `## 0. Ménage du dépôt` et `## 1. Décisions` toujours présentes.
 - `item/<identifiant>.md` : une fiche par action (§5.2), gardée après réalisation ; `h` à la place de `:` dans le nom (`item/TODO-6may26-22h12-583.md`), le `:` étant interdit sous Windows.
-- `Todo-done.md` : mêmes sections, actions réalisées et validées (`[x]`), une ligne chacune, lien vers la fiche.
+- `Todo-done.md` : mêmes sections, actions réalisées et validées (`[x]`), une ligne chacune, lien vers la fiche ; en tête, le tableau « Lots réalisés » (§5.5).
 - `Todo-a-valider.md` : mêmes sections, actions `[?]` faites dont seul un constat humain reste, une ligne chacune, lien vers la fiche.
 - `Todo-ithem-for-todo.md` : boîte de réception ; vide en fin de travail.
 - `todo-filter.js` et `todo-filter.css` : filtres par état, seulement si le TODO est publié sur un site.
@@ -234,7 +234,7 @@ stateDiagram-v2
 1. **Avant de travailler** : lire `Todo-ithem-for-todo.md`. Chaque demande devient une action horodatée, ligne et fiche (ou complète la fiche d'une action existante), ou une question `Q-` si c'est une décision à prendre ; puis elle est retirée du fichier.
 2. **Pendant** : lire la spécification du comportement touché ([`spec-sync`](../spec-sync/SKILL.md)).
 3. **Fonction réalisée** : la dire dans la spécification, passer l'action en `[~]`, compléter le compte rendu de la fiche ; quand les vérifications automatisables sont passées et qu'il ne reste qu'un constat humain, passer en `[?]`, remplir « Validation humaine attendue » et déplacer la ligne dans `Todo-a-valider.md`.
-4. **Critères constatés** : `[x]` ; la ligne est déplacée dans `Todo-done.md` à la même section (depuis le TODO, ou depuis `Todo-a-valider.md` pour une action `[?]`) ; la fiche reste.
+4. **Critères constatés** : `[x]` ; la ligne est déplacée dans `Todo-done.md` à la même section (depuis le TODO, ou depuis `Todo-a-valider.md` pour une action `[?]`) ; la fiche reste. Si c'était la dernière action de son lot, l'agent `todo` déplace aussi le lot (§5.5).
 5. **Commit** : le TODO change dans le même commit que le travail.
 
 ### 5.5 Lots
@@ -250,6 +250,7 @@ Un lot `LOT-n` groupe 2 à 8 actions cohérentes (mêmes fichiers, même sujet, 
 - Une action appartient à un seul lot ; un lot ne dépend que de lots précédents.
 - Les actions se listent une à une (pas de plage « à »).
 - État du lot : `[ ]` rien commencé, `[~]` en cours, `[?]` tout ce qui reste attend une validation humaine, `[!]` tout ce qui reste attend l'utilisateur, `[x]` toutes ses actions `[x]`.
+- **Lot terminé** : quand toutes ses actions sont `[x]`, sa ligne quitte le tableau « Lots » du TODO et passe dans le tableau « Lots réalisés » en tête de `Todo-done.md` (mêmes colonnes, sans « État »), dans le dernier commit de l'agent `todo` (c'est lui qui tient ce tableau, pas le `developpeur`). L'identifiant `LOT-n` n'est jamais réutilisé ; un lot absent du tableau « Lots » est réalisé, et une dépendance vers lui est satisfaite. Un lot `[?]` reste dans le TODO tant qu'un constat humain manque, comme ses actions restent dans `Todo-a-valider.md`.
 - Une nouvelle action rejoint le lot ouvert du même sujet, ou crée un lot.
 
 ### 5.6 Lots et fiches d'action
