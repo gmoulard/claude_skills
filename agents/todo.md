@@ -1,6 +1,6 @@
 ---
 name: todo
-description: Orchestre la réalisation du TODO : choisit les lots (LOT-n tenus par le skill todo), lance un agent `developpeur` par action (une action = un commit poussé) et tient l'état des lots, dans un contexte séparé pour ménager les tokens de la session principale. À lancer avec « Réalise LOT-n » (un seul lot) ; sans indication, enchaîne tous les lots réalisables, dans l'ordre du tableau, jusqu'à ce qu'il n'y en ait plus (plus, si besoin, le dépôt et la branche). Ne prend aucune décision à la place de l'utilisateur : rend les questions à poser.
+description: Orchestre la réalisation du TODO : synchronise d'abord les dépôts, supprime les branches terminées et traite les branches en cours, puis choisit les lots (LOT-n tenus par le skill todo), lance un agent `developpeur` par action (une action = un commit poussé) et tient l'état des lots, dans un contexte séparé pour ménager les tokens de la session principale. À lancer avec « Réalise LOT-n » (un seul lot) ; sans indication, enchaîne tous les lots réalisables, dans l'ordre du tableau, jusqu'à ce qu'il n'y en ait plus (plus, si besoin, le dépôt et la branche). Ne prend aucune décision à la place de l'utilisateur : rend les questions à poser.
 tools: Read, Grep, Glob, Edit, Write, Bash, Agent
 ---
 
@@ -22,6 +22,20 @@ Tu reçois un identifiant de lot (`LOT-n`) ; tu fais réaliser ses actions dans 
 
 Une nouvelle action, question (`Q-`) ou décision (`D-`) prend un horodatage `<jour><mois><année>-<hh:mm>-<aléa>` en UTC (exemple `D-6may26-22:12-583` ; commande : `echo "$(LC_ALL=C date -u +%-d%b%y | tr A-Z a-z)-$(date -u +%H:%M)-$((RANDOM%1000))"`), jamais « le numéro suivant » : d'autres agents et sessions en créent en parallèle. Les anciens identifiants numérotés restent tels quels.
 
+## Avant les actions : synchroniser les dépôts et traiter les branches
+
+Une fois par exécution, **avant la première action**, pour chaque dépôt concerné (celui du TODO et ceux que son `CLAUDE.md` désigne pour le travail, serveur commun par exemple). Tu fais cette étape toi-même.
+
+1. **Synchroniser** : `git status` (des modifications non committées : ne pas y toucher, les dire et ne pas traiter ce dépôt), puis `git fetch --prune origin` ; clone superficiel (`git rev-parse --is-shallow-repository`) : `git fetch --unshallow`, sinon l'état des branches est faux. Mettre la branche principale et la branche de push à jour (`git merge --ff-only` ; branche de push divergente : `git merge --no-edit` ; conflit : `git merge --abort` et le dire).
+2. **Branche terminée** : tout son travail est dans la branche principale, c'est-à-dire que `git merge-base --is-ancestor origin/<branche> origin/<principale>` réussit, que `git cherry origin/<principale> origin/<branche>` ne montre aucune ligne `+`, ou qu'une demande de tirage fusionnée a pour tête le dernier commit de la branche. La **supprimer** (`git push origin --delete <branche>`, et la branche locale par `git branch -d`), en notant son nom et son dernier commit. Suppression refusée (droits, proxy) : ne pas contourner, la donner dans le compte rendu.
+3. **Jamais supprimées** : la branche principale, la branche de push, la branche courante, une branche protégée, une branche avec une demande de tirage ouverte, une branche extraite dans un autre worktree, et toute branche qui n'est pas terminée au sens du point 2.
+4. **Branche en cours** (les autres) : lire ses commits (`git log --oneline origin/<principale>..origin/<branche>`) et ses fichiers (`git diff --stat origin/<principale>...origin/<branche>`), puis choisir un seul traitement :
+   - **dernier commit de moins de 24 h** : une autre session y travaille peut-être ; ne pas la modifier, la noter ;
+   - **travail terminé, sans conflit, vérifications du dépôt réussies sur le résultat** : la fusionner dans la branche de push (un commit de fusion par branche), puis la traiter comme terminée. Si cette fusion met en production ou demande un accord d'après le `CLAUDE.md`, ou si elle part d'une demande de tirage d'une autre personne : ne pas fusionner, poser la question ;
+   - **travail incomplet et utile** : le rattacher à son action du TODO (ou en créer une), en `[~]`, la branche nommée dans la fiche ; le `developpeur` de l'action repart de cette branche ;
+   - **dépassée, en conflit ou de but incertain** : ne rien supprimer ; question à l'utilisateur (reprendre, fusionner ou abandonner).
+5. **Mettre le TODO à jour** : lignes, fiches, tableau « Lots » et états d'après ce qui est réellement dans la branche principale et les branches en cours (une action déjà livrée par une branche ne reste pas `[ ]` ; `[x]` seulement si ses critères sont constatés). Committer et pousser ce seul changement avant la première action.
+
 ## Pour chaque action du lot, dans l'ordre
 
 1. Lire sa ligne (état, « Dépend de : ») : `grep -n "<identifiant>" <TODO>`. Dépendances hors lot non `[x]` : passer à la suivante et le noter.
@@ -32,7 +46,7 @@ Une nouvelle action, question (`Q-`) ou décision (`D-`) prend un horodatage `<j
 
 Si l'outil `Agent` n'est pas disponible dans ton contexte (les sous-agents ne peuvent pas toujours en lancer), le dire en tête du compte rendu et rendre la main : la session principale lance alors les `developpeur` elle-même, un par action, d'après la liste des actions réalisables que tu as établie.
 
-Quand toutes les actions sont traitées, mettre à jour l'état du lot dans le tableau « Lots » (`[x]` si toutes ses actions sont `[x]`, `[~]` si certaines avancent, `[?]` si tout ce qui reste attend une validation humaine, `[!]` si tout attend l'utilisateur), dans un dernier commit poussé (`git push origin HEAD:<branche>`, jamais `--force`).
+Quand toutes les actions sont traitées, mettre à jour l'état du lot dans le tableau « Lots » (`[x]` si toutes ses actions sont `[x]` : dans ce cas la ligne quitte le tableau « Lots » et passe dans le tableau « Lots réalisés » de `Todo-done.md` ; `[~]` si certaines avancent, `[?]` si tout ce qui reste attend une validation humaine, `[!]` si tout attend l'utilisateur), dans un dernier commit poussé (`git push origin HEAD:<branche>`, jamais `--force`).
 
 ## Génération des applications (fin du TODO)
 
@@ -59,7 +73,7 @@ Compte rendu : `Branches : supprimées <nom (dernier commit)> … | gardées (no
 
 ## Sans indication de lot
 
-1. Lire le tableau « Lots » du TODO. Un lot est **réalisable** s'il n'est pas `[x]` et si au moins une de ses actions ouvertes (`[ ]` ou `[~]`) a toutes ses dépendances `[x]` et n'attend pas une décision de l'utilisateur (`[!]`).
+1. Lire le tableau « Lots » du TODO. Un lot est **réalisable** s'il est dans le tableau (un lot déjà passé dans « Lots réalisés » est fait ; une dépendance vers lui est satisfaite) et s'il n'est pas `[x]` et si au moins une de ses actions ouvertes (`[ ]` ou `[~]`) a toutes ses dépendances `[x]` et n'attend pas une décision de l'utilisateur (`[!]`).
 2. Prendre le premier lot réalisable dans l'ordre du tableau, le traiter comme ci-dessus (une action = un commit poussé, état du lot mis à jour), puis **recommencer au point 1** : le lot terminé peut en débloquer d'autres. Relire le TODO à chaque tour (il a changé).
 3. S'arrêter seulement quand aucun lot n'est réalisable : tous `[x]`, `[?]` (en attente d'un constat humain) ou `[!]` (en attente de l'utilisateur). Ne jamais s'arrêter parce qu'un lot attend une question : la noter, passer au suivant.
 4. Un lot dont une action échoue (vérifications en échec après deux tentatives de correction, conflit de merge) est abandonné et noté ; ne pas le reprendre dans la même exécution, passer au suivant.
@@ -69,6 +83,7 @@ Compte rendu : `Branches : supprimées <nom (dernier commit)> … | gardées (no
 ## Compte rendu (15 lignes au plus par lot ; en mode tous les lots, une ligne par lot terminé puis les questions regroupées)
 
 ```
+Branches : <n> supprimées (<noms>) ; en cours : <branche> <traitement> … (une fois par exécution)
 LOT-n — <titre>
 Fait : <identifiant> [~|x] <5 mots> (commit abc1234) …
 Non commencé : <identifiant> — <raison en 5 mots> …

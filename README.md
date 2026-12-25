@@ -4,7 +4,7 @@ Skills pour [Claude Code](https://claude.com/claude-code), écrits en français 
 
 ## Notes techniques
 
-- [`docs/note-technique-gestion.md`](docs/note-technique-gestion.md) : règles de gestion de la feuille de route (TODO, lots), des règles de gestion (`RG-`), des questions (`Q-`) et des décisions (`D-`), identifiants horodatés, agents (TODO Manager, Developer `todo`, Quality & Security Reviewer, orchestration), fiche par action dans `docs/todo/item/`, fonctionnement des skills (paramètres dans le `CLAUDE.md` du dépôt, sous-module, mise à jour), et gestion des versions (versionnage sémantique, build, étiquettes, releases, historique, matrice de compatibilité ; pratiques comparées de pi-appliance, NautiLink et Roadlink, écarts relevés et pratique commune proposée).
+- [`docs/note-technique-gestion_fr.md`](docs/note-technique-gestion_fr.md) ([English](docs/note-technique-gestion_en.md)) : règles de gestion de la feuille de route (TODO, lots), des règles de gestion (`RG-`), des questions (`Q-`) et des décisions (`D-`), identifiants horodatés, agents (TODO Manager, Developer `todo`, Quality & Security Reviewer, orchestration), fiche par action dans `docs/todo/item/`, fonctionnement des skills (paramètres dans le `CLAUDE.md` du dépôt, sous-module, mise à jour), et gestion des versions (versionnage sémantique, build, étiquettes, releases, historique, matrice de compatibilité ; pratiques comparées de pi-appliance, NautiLink et Roadlink, écarts relevés et pratique commune proposée).
 
 ## Skills
 
@@ -24,7 +24,7 @@ Sous-agents pour Claude Code, dans [`agents/`](agents/). Un sous-agent travaille
 
 | Agent | Description |
 |-------|-------------|
-| [`todo`](agents/todo.md) | Orchestre les lots du TODO (`LOT-n`, groupe d'actions cohérent défini par le skill [`todo`](todo/SKILL.md)) : une action = un commit poussé ; rend les questions qui attendent une décision de l'utilisateur. Lancement : « Réalise LOT-3 avec l'agent todo » (un lot) ou « Réalise le TODO avec l'agent todo » (tous les lots réalisables, à la suite). |
+| [`todo`](agents/todo.md) | Avant les actions, synchronise les dépôts, supprime les branches terminées, traite les branches en cours et met le TODO à jour. Orchestre les lots du TODO (`LOT-n`, groupe d'actions cohérent défini par le skill [`todo`](todo/SKILL.md)) : une action = un commit poussé ; rend les questions qui attendent une décision de l'utilisateur. Lancement : « Réalise LOT-3 avec l'agent todo » (un lot) ou « Réalise le TODO avec l'agent todo » (tous les lots réalisables, à la suite). |
 | [`developpeur`](agents/developpeur.md) | Réalise **une** action du TODO (travail, validation par `testAndDoc`, vérifications, un commit, un push) ; lancé par l'agent `todo`, une action à la fois. |
 | [`testAndDoc`](agents/testAndDoc.md) | Valide le travail du `developpeur` : relit le changement, met en place les tests, valide la sécurité, met à jour la documentation ; ne committe pas, rend un rapport. |
 
